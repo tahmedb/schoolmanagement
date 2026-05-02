@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using SchoolManagement.Domain.Data;
+using SchoolManagement.Domain.Entities.Admin;
+using SchoolManagement.Domain.Entities.Common;
 using SchoolManagement.Domain.Entities.ParentStudent;
 using SchoolManagement.Domain.Entities.Principal;
+using SchoolManagement.Domain.Entities.Teacher;
 using SchoolManagement.Domain.Services.Interfaces;
 
 namespace SchoolManagement.Domain.Services;
@@ -92,5 +95,68 @@ public class ParentStudentService : IParentStudentService
             .Where(f => f.StudentId == studentId && !f.IsDeleted)
             .OrderByDescending(f => f.DueDate)
             .ToListAsync();
+    }
+
+    public async Task<IEnumerable<Event>> GetEventsAsync(int schoolId)
+    {
+        return await _context.Events
+            .Where(e => e.SchoolId == schoolId && !e.IsDeleted)
+            .OrderByDescending(e => e.EventDate)
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<Notice>> GetNoticesAsync(int schoolId)
+    {
+        return await _context.Notices
+            .Include(n => n.PostedBy)
+            .Where(n => n.SchoolId == schoolId && !n.IsDeleted)
+            .OrderByDescending(n => n.CreatedAt)
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<Teacher>> GetTeacherDetailsAsync(int schoolId)
+    {
+        return await _context.Teachers
+            .Include(t => t.User)
+            .Where(t => t.SchoolId == schoolId && !t.IsDeleted)
+            .OrderBy(t => t.User.FullName)
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<TimeTable>> GetTimeTableAsync(int schoolId, int? classId = null)
+    {
+        var query = _context.TimeTables
+            .Include(t => t.Class)
+            .Include(t => t.Subject)
+            .Include(t => t.Teacher)
+            .Where(t => t.SchoolId == schoolId && !t.IsDeleted);
+
+        if (classId.HasValue)
+            query = query.Where(t => t.ClassId == classId.Value);
+
+        return await query.OrderBy(t => t.DayOfWeek).ThenBy(t => t.StartTime).ToListAsync();
+    }
+
+    public async Task<Library?> GetLibraryAsync(int schoolId)
+    {
+        return await _context.Libraries
+            .FirstOrDefaultAsync(l => l.SchoolId == schoolId && !l.IsDeleted);
+    }
+
+    public async Task<IEnumerable<LeaveApplication>> GetLeaveApplicationsAsync(int studentUserId)
+    {
+        return await _context.LeaveApplications
+            .Where(l => l.UserId == studentUserId && !l.IsDeleted)
+            .OrderByDescending(l => l.CreatedAt)
+            .ToListAsync();
+    }
+
+    public async Task<LeaveApplication> CreateLeaveApplicationAsync(LeaveApplication leave)
+    {
+        leave.CreatedAt = DateTime.UtcNow;
+        leave.Status = Enums.RequestStatus.Pending;
+        _context.LeaveApplications.Add(leave);
+        await _context.SaveChangesAsync();
+        return leave;
     }
 }

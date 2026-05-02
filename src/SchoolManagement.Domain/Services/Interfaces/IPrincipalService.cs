@@ -1,4 +1,7 @@
+using SchoolManagement.Domain.Entities.Common;
 using SchoolManagement.Domain.Entities.Principal;
+using SchoolManagement.Domain.Entities.Admin;
+using SchoolManagement.Domain.Entities.Teacher;
 
 namespace SchoolManagement.Domain.Services.Interfaces;
 
@@ -34,4 +37,20 @@ public interface IPrincipalService
     Task DeleteBusDetailAsync(int id);
 
     Task<IEnumerable<BusSchedule>> GetBusSchedulesAsync(int schoolId);
+    Task<BusSchedule> CreateBusScheduleAsync(BusSchedule schedule);
+    Task DeleteBusScheduleAsync(int id);
+
+    Task<IEnumerable<BirthdayGreeting>> GetBirthdayGreetingsAsync(int schoolId);
+    Task<BirthdayGreeting> CreateBirthdayGreetingAsync(BirthdayGreeting greeting);
+
+    Task<IEnumerable<Reminder>> GetRemindersAsync(int userId);
+    Task<Reminder> CreateReminderAsync(Reminder reminder);
+    Task<Reminder> CompleteReminderAsync(int id);
+
+    Task<IEnumerable<Student>> GetStudentDetailsAsync(int schoolId);
+    Task<IEnumerable<Teacher>> GetTeacherDetailsAsync(int schoolId);
+    Task<IEnumerable<User>> GetStaffDetailsAsync(int schoolId);
+
+    Task<IEnumerable<StudentReport>> GetStudentReportsAsync(int studentId);
+    Task<StudentReport> GenerateStudentReportAsync(StudentReport report);
 }

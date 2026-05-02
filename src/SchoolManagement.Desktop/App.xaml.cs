@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SchoolManagement.Desktop.Services;
 using SchoolManagement.Desktop.ViewModels;
+using SchoolManagement.Desktop.ViewModels;
 using SchoolManagement.Desktop.Views;
 using SchoolManagement.Desktop.Views.Admin;
 using SchoolManagement.Desktop.Views.ParentStudent;
@@ -130,6 +131,77 @@ public partial class App : Application
         services.AddTransient<ViewModels.Accounts.MonthlyReportsViewModel>();
         services.AddTransient<ViewModels.Accounts.SalariesViewModel>();
         services.AddTransient<ViewModels.Accounts.StudentFeesViewModel>();
+
+        services.AddTransient<ProfileViewModel>();
+        services.AddTransient<ProfileView>();
+
+        services.AddTransient<ViewModels.Admin.AboutCollegeViewModel>();
+        services.AddTransient<Views.Admin.AboutCollegeView>();
+        services.AddTransient<ViewModels.Admin.ConfigurationViewModel>();
+        services.AddTransient<Views.Admin.ConfigurationView>();
+        services.AddTransient<ViewModels.Admin.UserLogsViewModel>();
+        services.AddTransient<Views.Admin.UserLogsView>();
+        services.AddTransient<ViewModels.Admin.BusSchedulesViewModel>();
+        services.AddTransient<Views.Admin.BusSchedulesView>();
+        services.AddTransient<ViewModels.Admin.HolidaysViewModel>();
+        services.AddTransient<Views.Admin.HolidaysView>();
+        services.AddTransient<ViewModels.Admin.PromotionsViewModel>();
+        services.AddTransient<Views.Admin.PromotionsView>();
+
+        services.AddTransient<ViewModels.Principal.BusDetailManageViewModel>();
+        services.AddTransient<Views.Principal.BusDetailManageView>();
+        services.AddTransient<ViewModels.Principal.BusScheduleManageViewModel>();
+        services.AddTransient<Views.Principal.BusScheduleManageView>();
+        services.AddTransient<ViewModels.Principal.BirthdayGreetingViewModel>();
+        services.AddTransient<Views.Principal.BirthdayGreetingView>();
+        services.AddTransient<ViewModels.Principal.ReminderViewModel>();
+        services.AddTransient<Views.Principal.ReminderView>();
+        services.AddTransient<ViewModels.Principal.StudentDetailViewModel>();
+        services.AddTransient<Views.Principal.StudentDetailView>();
+        services.AddTransient<ViewModels.Principal.TeacherDetailViewModel>();
+        services.AddTransient<Views.Principal.TeacherDetailView>();
+        services.AddTransient<ViewModels.Principal.StaffDetailViewModel>();
+        services.AddTransient<Views.Principal.StaffDetailView>();
+        services.AddTransient<ViewModels.Principal.StudentAcademicReportViewModel>();
+        services.AddTransient<Views.Principal.StudentAcademicReportView>();
+
+        services.AddTransient<ViewModels.Teacher.TeacherAttendanceViewModel>();
+        services.AddTransient<Views.Teacher.TeacherAttendanceView>();
+        services.AddTransient<ViewModels.Teacher.TeacherTimeTableViewModel>();
+        services.AddTransient<Views.Teacher.TeacherTimeTableView>();
+        services.AddTransient<ViewModels.Teacher.TutorialNotesViewModel>();
+        services.AddTransient<Views.Teacher.TutorialNotesView>();
+        services.AddTransient<ViewModels.Teacher.BooksViewModel>();
+        services.AddTransient<Views.Teacher.BooksView>();
+        services.AddTransient<ViewModels.Teacher.LibraryViewModel>();
+        services.AddTransient<Views.Teacher.LibraryView>();
+        services.AddTransient<ViewModels.Teacher.QuestionsViewModel>();
+        services.AddTransient<Views.Teacher.QuestionsView>();
+        services.AddTransient<ViewModels.Teacher.SchoolDressKitViewModel>();
+        services.AddTransient<Views.Teacher.SchoolDressKitView>();
+        services.AddTransient<ViewModels.Teacher.FeesDetailViewModel>();
+        services.AddTransient<Views.Teacher.FeesDetailView>();
+        services.AddTransient<ViewModels.Teacher.EventsReadViewModel>();
+        services.AddTransient<Views.Teacher.EventsReadView>();
+        services.AddTransient<ViewModels.Teacher.ExamScheduleReadViewModel>();
+        services.AddTransient<Views.Teacher.ExamScheduleReadView>();
+        services.AddTransient<ViewModels.Teacher.StudentReportsViewModel>();
+        services.AddTransient<Views.Teacher.StudentReportsView>();
+
+        services.AddTransient<ViewModels.ParentStudent.ViewEventsViewModel>();
+        services.AddTransient<Views.ParentStudent.ViewEventsView>();
+        services.AddTransient<ViewModels.ParentStudent.ViewNoticesViewModel>();
+        services.AddTransient<Views.ParentStudent.ViewNoticesView>();
+        services.AddTransient<ViewModels.ParentStudent.TeacherDetailViewModel>();
+        services.AddTransient<Views.ParentStudent.TeacherDetailView>();
+        services.AddTransient<ViewModels.ParentStudent.LeaveApplicationViewModel>();
+        services.AddTransient<Views.ParentStudent.LeaveApplicationView>();
+        services.AddTransient<ViewModels.ParentStudent.TimeTableReadViewModel>();
+        services.AddTransient<Views.ParentStudent.TimeTableReadView>();
+        services.AddTransient<ViewModels.ParentStudent.LibraryDetailViewModel>();
+        services.AddTransient<Views.ParentStudent.LibraryDetailView>();
+        services.AddTransient<ViewModels.ParentStudent.ReminderViewModel>();
+        services.AddTransient<Views.ParentStudent.ReminderView>();
 
         ServiceProvider = services.BuildServiceProvider();
 

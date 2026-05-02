@@ -62,4 +62,12 @@ public class AuthService : IAuthService
     {
         return await _context.Users.FindAsync(userId);
     }
+
+    public async Task<User> UpdateUserAsync(User user)
+    {
+        user.UpdatedAt = DateTime.UtcNow;
+        _context.Users.Update(user);
+        await _context.SaveChangesAsync();
+        return user;
+    }
 }

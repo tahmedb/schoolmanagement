@@ -8,4 +8,5 @@ public interface IAuthService
     Task<User> CreateUserAsync(User user, string password);
     Task<bool> ChangePasswordAsync(int userId, string currentPassword, string newPassword);
     Task<User?> GetByIdAsync(int userId);
+    Task<User> UpdateUserAsync(User user);
 }

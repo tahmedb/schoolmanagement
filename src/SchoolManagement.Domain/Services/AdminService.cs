@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using SchoolManagement.Domain.Data;
 using SchoolManagement.Domain.Entities.Admin;
 using SchoolManagement.Domain.Entities.Common;
+using SchoolManagement.Domain.Entities.Principal;
 using SchoolManagement.Domain.Entities.SuperAdmin;
+using SchoolManagement.Domain.Entities.Teacher;
 using SchoolManagement.Domain.Services.Interfaces;
 
 namespace SchoolManagement.Domain.Services;
@@ -227,5 +229,209 @@ public class AdminService : IAdminService
             .Where(p => p.SchoolId == schoolId && !p.IsDeleted)
             .OrderBy(p => p.User.FullName)
             .ToListAsync();
+    }
+
+    public async Task<AboutCollege?> GetAboutCollegeAsync(int schoolId)
+    {
+        return await _context.AboutColleges
+            .FirstOrDefaultAsync(a => a.SchoolId == schoolId && !a.IsDeleted);
+    }
+
+    public async Task<AboutCollege> SaveAboutCollegeAsync(AboutCollege about)
+    {
+        var existing = await _context.AboutColleges
+            .FirstOrDefaultAsync(a => a.SchoolId == about.SchoolId && !a.IsDeleted);
+        if (existing != null)
+        {
+            existing.Mission = about.Mission;
+            existing.Vision = about.Vision;
+            existing.History = about.History;
+            existing.Description = about.Description;
+            existing.ImageUrl = about.ImageUrl;
+            existing.UpdatedAt = DateTime.UtcNow;
+        }
+        else
+        {
+            about.CreatedAt = DateTime.UtcNow;
+            _context.AboutColleges.Add(about);
+        }
+        await _context.SaveChangesAsync();
+        return existing ?? about;
+    }
+
+    public async Task<IEnumerable<Configuration>> GetConfigurationsAsync(int schoolId)
+    {
+        return await _context.Configurations
+            .Where(c => c.SchoolId == schoolId && !c.IsDeleted)
+            .OrderBy(c => c.ConfigKey)
+            .ToListAsync();
+    }
+
+    public async Task<Configuration> CreateConfigurationAsync(Configuration config)
+    {
+        config.CreatedAt = DateTime.UtcNow;
+        _context.Configurations.Add(config);
+        await _context.SaveChangesAsync();
+        return config;
+    }
+
+    public async Task DeleteConfigurationAsync(int id)
+    {
+        var config = await _context.Configurations.FindAsync(id);
+        if (config != null)
+        {
+            config.IsDeleted = true;
+            config.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
+    }
+
+    public async Task<IEnumerable<UserLog>> GetUserLogsAsync(int schoolId)
+    {
+        return await _context.UserLogs
+            .Include(l => l.User)
+            .Where(l => l.User.SchoolId == schoolId && !l.IsDeleted)
+            .OrderByDescending(l => l.Timestamp)
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<DataEntryOperator>> GetDataEntryOperatorsAsync(int schoolId)
+    {
+        return await _context.DataEntryOperators
+            .Include(d => d.User)
+            .Where(d => d.SchoolId == schoolId && !d.IsDeleted)
+            .ToListAsync();
+    }
+
+    public async Task<DataEntryOperator> CreateDataEntryOperatorAsync(DataEntryOperator op)
+    {
+        op.CreatedAt = DateTime.UtcNow;
+        _context.DataEntryOperators.Add(op);
+        await _context.SaveChangesAsync();
+        return op;
+    }
+
+    public async Task DeleteDataEntryOperatorAsync(int id)
+    {
+        var op = await _context.DataEntryOperators.FindAsync(id);
+        if (op != null)
+        {
+            op.IsDeleted = true;
+            op.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
+    }
+
+    public async Task<IEnumerable<Librarian>> GetLibrariansAsync(int schoolId)
+    {
+        return await _context.Librarians
+            .Include(l => l.User)
+            .Where(l => l.SchoolId == schoolId && !l.IsDeleted)
+            .ToListAsync();
+    }
+
+    public async Task<Librarian> CreateLibrarianAsync(Librarian lib)
+    {
+        lib.CreatedAt = DateTime.UtcNow;
+        _context.Librarians.Add(lib);
+        await _context.SaveChangesAsync();
+        return lib;
+    }
+
+    public async Task DeleteLibrarianAsync(int id)
+    {
+        var lib = await _context.Librarians.FindAsync(id);
+        if (lib != null)
+        {
+            lib.IsDeleted = true;
+            lib.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
+    }
+
+    public async Task<IEnumerable<BusSchedule>> GetBusSchedulesAsync(int schoolId)
+    {
+        return await _context.BusSchedules
+            .Where(b => b.SchoolId == schoolId)
+            .OrderBy(b => b.RouteName)
+            .ToListAsync();
+    }
+
+    public async Task<BusSchedule> CreateBusScheduleAsync(BusSchedule schedule)
+    {
+        schedule.CreatedAt = DateTime.UtcNow;
+        _context.BusSchedules.Add(schedule);
+        await _context.SaveChangesAsync();
+        return schedule;
+    }
+
+    public async Task DeleteBusScheduleAsync(int id)
+    {
+        var schedule = await _context.BusSchedules.FindAsync(id);
+        if (schedule != null)
+        {
+            schedule.IsDeleted = true;
+            schedule.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
+    }
+
+    public async Task<IEnumerable<Holiday>> GetHolidaysAsync(int schoolId)
+    {
+        return await _context.Holidays
+            .Where(h => h.SchoolId == schoolId && !h.IsDeleted)
+            .OrderBy(h => h.Date)
+            .ToListAsync();
+    }
+
+    public async Task<Holiday> CreateHolidayAsync(Holiday holiday)
+    {
+        holiday.CreatedAt = DateTime.UtcNow;
+        _context.Holidays.Add(holiday);
+        await _context.SaveChangesAsync();
+        return holiday;
+    }
+
+    public async Task DeleteHolidayAsync(int id)
+    {
+        var holiday = await _context.Holidays.FindAsync(id);
+        if (holiday != null)
+        {
+            holiday.IsDeleted = true;
+            holiday.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
+    }
+
+    public async Task<IEnumerable<Promotion>> GetPromotionsAsync(int schoolId)
+    {
+        return await _context.Promotions
+            .Include(p => p.Student).ThenInclude(s => s.User)
+            .Include(p => p.FromClass)
+            .Include(p => p.ToClass)
+            .Include(p => p.PromotedBy)
+            .Where(p => p.Student.SchoolId == schoolId && !p.IsDeleted)
+            .OrderByDescending(p => p.PromotedAt)
+            .ToListAsync();
+    }
+
+    public async Task<Promotion> CreatePromotionAsync(Promotion promotion)
+    {
+        promotion.CreatedAt = DateTime.UtcNow;
+        promotion.PromotedAt = DateTime.UtcNow;
+        _context.Promotions.Add(promotion);
+        await _context.SaveChangesAsync();
+        return promotion;
+    }
+
+    public async Task DeletePromotionAsync(int id)
+    {
+        var promotion = await _context.Promotions.FindAsync(id);
+        if (promotion != null)
+        {
+            promotion.IsDeleted = true;
+            promotion.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
     }
 }

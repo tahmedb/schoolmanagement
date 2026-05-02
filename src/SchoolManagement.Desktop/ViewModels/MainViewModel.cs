@@ -52,6 +52,7 @@ public partial class MainViewModel : BaseViewModel
         if (role == Role.SuperAdmin)
         {
             MenuItems.Add(new MenuItem("Dashboard", LoadDashboardViewCommand));
+            MenuItems.Add(new MenuItem("Profile", LoadProfileViewCommand));
             MenuItems.Add(new MenuItem("Site Menus", LoadSiteMenusViewCommand));
             MenuItems.Add(new MenuItem("Site Links", LoadSiteLinksViewCommand));
             MenuItems.Add(new MenuItem("Pages", LoadPagesViewCommand));
@@ -68,11 +69,18 @@ public partial class MainViewModel : BaseViewModel
         else if (role == Role.Admin)
         {
             MenuItems.Add(new MenuItem("Dashboard", LoadDashboardViewCommand));
+            MenuItems.Add(new MenuItem("Profile", LoadProfileViewCommand));
             MenuItems.Add(new MenuItem("Manage Users", LoadUsersViewCommand));
             MenuItems.Add(new MenuItem("Classes", LoadClassesViewCommand));
             MenuItems.Add(new MenuItem("Subjects", LoadSubjectsViewCommand));
             MenuItems.Add(new MenuItem("Events", LoadEventsViewCommand));
             MenuItems.Add(new MenuItem("News", LoadNewsViewCommand));
+            MenuItems.Add(new MenuItem("About College", LoadAboutCollegeViewCommand));
+            MenuItems.Add(new MenuItem("Configuration", LoadConfigurationViewCommand));
+            MenuItems.Add(new MenuItem("Holidays", LoadHolidaysViewCommand));
+            MenuItems.Add(new MenuItem("Bus Schedules", LoadBusSchedulesViewCommand));
+            MenuItems.Add(new MenuItem("Promotions", LoadPromotionsViewCommand));
+            MenuItems.Add(new MenuItem("User Logs", LoadUserLogsViewCommand));
             MenuItems.Add(new MenuItem("Inbox", LoadInboxViewCommand));
             MenuItems.Add(new MenuItem("Daily Expenses", LoadDailyExpensesViewCommand));
             MenuItems.Add(new MenuItem("Monthly Reports", LoadMonthlyReportsViewCommand));
@@ -82,26 +90,47 @@ public partial class MainViewModel : BaseViewModel
         else if (role == Role.Principal)
         {
             MenuItems.Add(new MenuItem("Dashboard", LoadDashboardViewCommand));
+            MenuItems.Add(new MenuItem("Profile", LoadProfileViewCommand));
             MenuItems.Add(new MenuItem("Attendance", LoadAttendanceViewCommand));
             MenuItems.Add(new MenuItem("Time Table", LoadTimeTableViewCommand));
             MenuItems.Add(new MenuItem("Notices", LoadNoticesViewCommand));
             MenuItems.Add(new MenuItem("Leave Applications", LoadLeaveApplicationsViewCommand));
             MenuItems.Add(new MenuItem("Fees", LoadFeesViewCommand));
+            MenuItems.Add(new MenuItem("Bus Details", LoadBusDetailManageViewCommand));
+            MenuItems.Add(new MenuItem("Bus Schedules", LoadBusScheduleManageViewCommand));
+            MenuItems.Add(new MenuItem("Birthday Greetings", LoadBirthdayGreetingViewCommand));
+            MenuItems.Add(new MenuItem("Reminders", LoadReminderViewCommand));
+            MenuItems.Add(new MenuItem("Student Details", LoadStudentDetailViewCommand));
+            MenuItems.Add(new MenuItem("Teacher Details", LoadTeacherDetailViewCommand));
+            MenuItems.Add(new MenuItem("Staff Details", LoadStaffDetailViewCommand));
+            MenuItems.Add(new MenuItem("Academic Reports", LoadStudentAcademicReportViewCommand));
             MenuItems.Add(new MenuItem("Inbox", LoadInboxViewCommand));
         }
         else if (role == Role.Teacher)
         {
             MenuItems.Add(new MenuItem("Dashboard", LoadDashboardViewCommand));
-            MenuItems.Add(new MenuItem("Attendance", LoadAttendanceViewCommand));
+            MenuItems.Add(new MenuItem("Profile", LoadProfileViewCommand));
+            MenuItems.Add(new MenuItem("Attendance", LoadTeacherAttendanceViewCommand));
+            MenuItems.Add(new MenuItem("Time Table", LoadTeacherTimeTableViewCommand));
             MenuItems.Add(new MenuItem("Marks", LoadMarksViewCommand));
             MenuItems.Add(new MenuItem("Assignments", LoadAssignmentsViewCommand));
             MenuItems.Add(new MenuItem("Homework", LoadHomeworkViewCommand));
             MenuItems.Add(new MenuItem("Study Material", LoadStudyMaterialViewCommand));
+            MenuItems.Add(new MenuItem("Tutorial Notes", LoadTutorialNotesViewCommand));
+            MenuItems.Add(new MenuItem("Events", LoadEventsReadViewCommand));
+            MenuItems.Add(new MenuItem("Exam Schedule", LoadExamScheduleReadViewCommand));
+            MenuItems.Add(new MenuItem("Books", LoadBooksViewCommand));
+            MenuItems.Add(new MenuItem("Library", LoadLibraryViewCommand));
+            MenuItems.Add(new MenuItem("Questions", LoadQuestionsViewCommand));
+            MenuItems.Add(new MenuItem("School Dress Kit", LoadSchoolDressKitViewCommand));
+            MenuItems.Add(new MenuItem("Fees Detail", LoadFeesDetailViewCommand));
+            MenuItems.Add(new MenuItem("Student Reports", LoadStudentReportsViewCommand));
             MenuItems.Add(new MenuItem("Inbox", LoadInboxViewCommand));
         }
         else if (role == Role.Parent || role == Role.Student)
         {
             MenuItems.Add(new MenuItem("Dashboard", LoadDashboardViewCommand));
+            MenuItems.Add(new MenuItem("Profile", LoadProfileViewCommand));
             MenuItems.Add(new MenuItem("Attendance", LoadAttendanceViewCommand));
             MenuItems.Add(new MenuItem("Assignments", LoadAssignmentsViewCommand));
             MenuItems.Add(new MenuItem("Homework", LoadHomeworkViewCommand));
@@ -109,11 +138,19 @@ public partial class MainViewModel : BaseViewModel
             MenuItems.Add(new MenuItem("Report Card", LoadReportCardViewCommand));
             MenuItems.Add(new MenuItem("Fees", LoadFeesViewCommand));
             MenuItems.Add(new MenuItem("Bus Details", LoadBusDetailsViewCommand));
+            MenuItems.Add(new MenuItem("Events", LoadViewEventsViewCommand));
+            MenuItems.Add(new MenuItem("Notices", LoadViewNoticesViewCommand));
+            MenuItems.Add(new MenuItem("Teachers", LoadParentTeacherDetailViewCommand));
+            MenuItems.Add(new MenuItem("Leave Application", LoadLeaveApplicationViewCommand));
+            MenuItems.Add(new MenuItem("Time Table", LoadTimeTableReadViewCommand));
+            MenuItems.Add(new MenuItem("Library", LoadLibraryDetailViewCommand));
+            MenuItems.Add(new MenuItem("Reminders", LoadParentReminderViewCommand));
             MenuItems.Add(new MenuItem("Inbox", LoadInboxViewCommand));
         }
     }
 
     [RelayCommand] private void LoadDashboardView() => NavigateTo<Views.DashboardView>();
+    [RelayCommand] private void LoadProfileView() => NavigateTo<Views.ProfileView>();
     [RelayCommand] private void LoadSiteMenusView() => NavigateTo<Views.SuperAdmin.SiteMenusView>();
     [RelayCommand] private void LoadSiteLinksView() => NavigateTo<Views.SuperAdmin.SiteLinksView>();
     [RelayCommand] private void LoadPagesView() => NavigateTo<Views.SuperAdmin.PagesView>();
@@ -147,6 +184,42 @@ public partial class MainViewModel : BaseViewModel
     [RelayCommand] private void LoadMonthlyReportsView() => NavigateTo<Views.Accounts.MonthlyReportsView>();
     [RelayCommand] private void LoadSalariesView() => NavigateTo<Views.Accounts.SalariesView>();
     [RelayCommand] private void LoadStudentFeesView() => NavigateTo<Views.Accounts.StudentFeesView>();
+
+    [RelayCommand] private void LoadAboutCollegeView() => NavigateTo<Views.Admin.AboutCollegeView>();
+    [RelayCommand] private void LoadConfigurationView() => NavigateTo<Views.Admin.ConfigurationView>();
+    [RelayCommand] private void LoadUserLogsView() => NavigateTo<Views.Admin.UserLogsView>();
+    [RelayCommand] private void LoadBusSchedulesView() => NavigateTo<Views.Admin.BusSchedulesView>();
+    [RelayCommand] private void LoadHolidaysView() => NavigateTo<Views.Admin.HolidaysView>();
+    [RelayCommand] private void LoadPromotionsView() => NavigateTo<Views.Admin.PromotionsView>();
+
+    [RelayCommand] private void LoadBusDetailManageView() => NavigateTo<Views.Principal.BusDetailManageView>();
+    [RelayCommand] private void LoadBusScheduleManageView() => NavigateTo<Views.Principal.BusScheduleManageView>();
+    [RelayCommand] private void LoadBirthdayGreetingView() => NavigateTo<Views.Principal.BirthdayGreetingView>();
+    [RelayCommand] private void LoadReminderView() => NavigateTo<Views.Principal.ReminderView>();
+    [RelayCommand] private void LoadStudentDetailView() => NavigateTo<Views.Principal.StudentDetailView>();
+    [RelayCommand] private void LoadTeacherDetailView() => NavigateTo<Views.Principal.TeacherDetailView>();
+    [RelayCommand] private void LoadStaffDetailView() => NavigateTo<Views.Principal.StaffDetailView>();
+    [RelayCommand] private void LoadStudentAcademicReportView() => NavigateTo<Views.Principal.StudentAcademicReportView>();
+
+    [RelayCommand] private void LoadTeacherAttendanceView() => NavigateTo<Views.Teacher.TeacherAttendanceView>();
+    [RelayCommand] private void LoadTeacherTimeTableView() => NavigateTo<Views.Teacher.TeacherTimeTableView>();
+    [RelayCommand] private void LoadTutorialNotesView() => NavigateTo<Views.Teacher.TutorialNotesView>();
+    [RelayCommand] private void LoadBooksView() => NavigateTo<Views.Teacher.BooksView>();
+    [RelayCommand] private void LoadLibraryView() => NavigateTo<Views.Teacher.LibraryView>();
+    [RelayCommand] private void LoadQuestionsView() => NavigateTo<Views.Teacher.QuestionsView>();
+    [RelayCommand] private void LoadSchoolDressKitView() => NavigateTo<Views.Teacher.SchoolDressKitView>();
+    [RelayCommand] private void LoadFeesDetailView() => NavigateTo<Views.Teacher.FeesDetailView>();
+    [RelayCommand] private void LoadEventsReadView() => NavigateTo<Views.Teacher.EventsReadView>();
+    [RelayCommand] private void LoadExamScheduleReadView() => NavigateTo<Views.Teacher.ExamScheduleReadView>();
+    [RelayCommand] private void LoadStudentReportsView() => NavigateTo<Views.Teacher.StudentReportsView>();
+
+    [RelayCommand] private void LoadViewEventsView() => NavigateTo<Views.ParentStudent.ViewEventsView>();
+    [RelayCommand] private void LoadViewNoticesView() => NavigateTo<Views.ParentStudent.ViewNoticesView>();
+    [RelayCommand] private void LoadParentTeacherDetailView() => NavigateTo<Views.ParentStudent.TeacherDetailView>();
+    [RelayCommand] private void LoadLeaveApplicationView() => NavigateTo<Views.ParentStudent.LeaveApplicationView>();
+    [RelayCommand] private void LoadTimeTableReadView() => NavigateTo<Views.ParentStudent.TimeTableReadView>();
+    [RelayCommand] private void LoadLibraryDetailView() => NavigateTo<Views.ParentStudent.LibraryDetailView>();
+    [RelayCommand] private void LoadParentReminderView() => NavigateTo<Views.ParentStudent.ReminderView>();
 
     private void NavigateTo<T>() where T : UserControl
     {

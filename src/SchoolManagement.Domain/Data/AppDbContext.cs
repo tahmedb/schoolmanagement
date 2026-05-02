@@ -67,6 +67,7 @@ public class AppDbContext : DbContext
     public DbSet<Salary> Salaries => Set<Salary>();
     public DbSet<DailyExpense> DailyExpenses => Set<DailyExpense>();
     public DbSet<MonthlyReport> MonthlyReports => Set<MonthlyReport>();
+    public DbSet<Promotion> Promotions => Set<Promotion>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
