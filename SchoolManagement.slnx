@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SchoolManagement.DataSeeder/SchoolManagement.DataSeeder.csproj" />
+    <Project Path="src/SchoolManagement.Desktop/SchoolManagement.Desktop.csproj" />
+    <Project Path="src/SchoolManagement.Domain/SchoolManagement.Domain.csproj" />
+  </Folder>
+</Solution>

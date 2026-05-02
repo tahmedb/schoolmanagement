@@ -1,0 +1,36 @@
+<UserControl x:Class="SchoolManagement.Desktop.Views.SuperAdmin.PagesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:SchoolManagement.Desktop.ViewModels.SuperAdmin"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:PagesViewModel}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Manage Pages" FontSize="24" FontWeight="Bold" Foreground="#333"/>
+
+        <GroupBox Header="Welcome Page" Grid.Row="1" Margin="0,20,0,10" Padding="10">
+            <StackPanel>
+                <TextBox Text="{Binding WelcomePage.Content}" AcceptsReturn="True" MinHeight="100" Padding="6"/>
+                <Button Content="Save Welcome Page" Command="{Binding SaveWelcomePageCommand}"
+                        Height="36" Background="#0078D4" Foreground="White" BorderThickness="0"
+                        Cursor="Hand" Margin="0,10,0,0" HorizontalAlignment="Left"/>
+            </StackPanel>
+        </GroupBox>
+
+        <GroupBox Header="Logger Home Page" Grid.Row="2" Padding="10">
+            <StackPanel>
+                <TextBox Text="{Binding LoggerHomePage.Content}" AcceptsReturn="True" MinHeight="100" Padding="6"/>
+                <Button Content="Save Logger Home Page" Command="{Binding SaveLoggerHomePageCommand}"
+                        Height="36" Background="#0078D4" Foreground="White" BorderThickness="0"
+                        Cursor="Hand" Margin="0,10,0,0" HorizontalAlignment="Left"/>
+            </StackPanel>
+        </GroupBox>
+    </Grid>
+</UserControl>

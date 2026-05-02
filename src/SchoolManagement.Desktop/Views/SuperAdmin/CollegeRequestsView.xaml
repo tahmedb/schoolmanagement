@@ -1,0 +1,7 @@
+<UserControl x:Class="SchoolManagement.Desktop.Views.SuperAdmin.CollegeRequestsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="20">
+        <TextBlock Text="New College Requests" FontSize="24" FontWeight="Bold" Foreground="#333"/>
+    </Grid>
+</UserControl>
