@@ -50,7 +50,15 @@ public partial class LoginViewModel : BaseViewModel
             _sessionService.Login(user);
             var mainWindow = App.ServiceProvider.GetRequiredService<MainWindow>();
             mainWindow.Show();
-            System.Windows.Application.Current.Windows[0]?.Close();
+
+            foreach (System.Windows.Window window in System.Windows.Application.Current.Windows)
+            {
+                if (window is LoginWindow)
+                {
+                    window.Close();
+                    break;
+                }
+            }
         }
         catch (Exception ex)
         {

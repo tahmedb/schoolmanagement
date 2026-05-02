@@ -6,6 +6,7 @@ public interface IAccountsService
 {
     Task<IEnumerable<DailyExpense>> GetDailyExpensesAsync(int schoolId, DateTime? from = null, DateTime? to = null);
     Task<DailyExpense> CreateDailyExpenseAsync(DailyExpense expense);
+    Task<DailyExpense> UpdateDailyExpenseAsync(DailyExpense expense);
     Task DeleteDailyExpenseAsync(int id);
 
     Task<IEnumerable<MonthlyReport>> GetMonthlyReportsAsync(int schoolId, int? year = null);

@@ -19,6 +19,9 @@ public partial class SiteMenusViewModel : BaseViewModel
     private SiteMenu? _selectedMenu;
 
     [ObservableProperty]
+    private bool _isEditingMenu;
+
+    [ObservableProperty]
     private string _newTitle = string.Empty;
 
     [ObservableProperty]
@@ -26,6 +29,13 @@ public partial class SiteMenusViewModel : BaseViewModel
 
     [ObservableProperty]
     private int _newDisplayOrder;
+
+    public string SaveMenuActionText => IsEditingMenu ? "Update Menu" : "+ Add Menu";
+
+    partial void OnIsEditingMenuChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveMenuActionText));
+    }
 
     public SiteMenusViewModel(ISuperAdminService superAdminService, IDialogService dialogService)
     {
@@ -44,24 +54,52 @@ public partial class SiteMenusViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task AddMenuAsync()
+    private void StartEditMenu(SiteMenu? menu)
     {
-        if (string.IsNullOrWhiteSpace(NewTitle))
-        {
-            _dialogService.ShowWarning("Title is required.");
+        if (menu == null)
             return;
-        }
-        var menu = new SiteMenu
+
+        SelectedMenu = menu;
+        NewTitle = menu.Title;
+        NewUrl = menu.Url ?? string.Empty;
+        NewDisplayOrder = menu.DisplayOrder;
+        IsEditingMenu = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditMenu()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveMenuAsync()
+    {
+        if (!ValidateRequired(NewTitle, "Title", _dialogService))
+            return;
+
+        if (IsEditingMenu && SelectedMenu != null)
         {
-            Title = NewTitle,
-            Url = NewUrl,
-            DisplayOrder = NewDisplayOrder
-        };
-        await _superAdminService.CreateMenuAsync(menu);
+            SelectedMenu.Title = NewTitle;
+            SelectedMenu.Url = NewUrl;
+            SelectedMenu.DisplayOrder = NewDisplayOrder;
+            await _superAdminService.UpdateMenuAsync(SelectedMenu);
+            _dialogService.ShowInfo("Menu updated.");
+        }
+        else
+        {
+            var menu = new SiteMenu
+            {
+                Title = NewTitle,
+                Url = NewUrl,
+                DisplayOrder = NewDisplayOrder
+            };
+            await _superAdminService.CreateMenuAsync(menu);
+            _dialogService.ShowInfo("Menu added.");
+        }
+
         await LoadMenusAsync();
-        NewTitle = string.Empty;
-        NewUrl = string.Empty;
-        NewDisplayOrder = 0;
+        ResetForm();
     }
 
     [RelayCommand]
@@ -71,6 +109,18 @@ public partial class SiteMenusViewModel : BaseViewModel
         {
             await _superAdminService.DeleteMenuAsync(menu.Id);
             await LoadMenusAsync();
+
+            if (SelectedMenu?.Id == menu.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedMenu = null;
+        IsEditingMenu = false;
+        NewTitle = string.Empty;
+        NewUrl = string.Empty;
+        NewDisplayOrder = 0;
     }
 }

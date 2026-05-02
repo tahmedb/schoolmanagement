@@ -14,10 +14,19 @@ public partial class SchoolDressKitViewModel : BaseViewModel
     private readonly IDialogService _dialogService;
 
     [ObservableProperty] private ObservableCollection<SchoolDressKit> _kits = new();
+    [ObservableProperty] private SchoolDressKit? _selectedKit;
+    [ObservableProperty] private bool _isEditingKit;
     [ObservableProperty] private string _newKitName = string.Empty;
     [ObservableProperty] private string _newDescription = string.Empty;
     [ObservableProperty] private decimal _newPrice;
     [ObservableProperty] private string _newSizeOptions = string.Empty;
+
+    public string SaveKitActionText => IsEditingKit ? "Update Kit" : "+ Add Kit";
+
+    partial void OnIsEditingKitChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveKitActionText));
+    }
 
     public SchoolDressKitViewModel(ITeacherService teacherService, ISessionService sessionService, IDialogService dialogService)
     {
@@ -36,27 +45,64 @@ public partial class SchoolDressKitViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task AddKitAsync()
+    private void StartEditKit(SchoolDressKit? kit)
     {
-        if (string.IsNullOrWhiteSpace(NewKitName))
+        if (kit == null)
+            return;
+
+        SelectedKit = kit;
+        NewKitName = kit.KitName;
+        NewDescription = kit.Description ?? string.Empty;
+        NewPrice = kit.Price;
+        NewSizeOptions = kit.SizeOptions ?? string.Empty;
+        IsEditingKit = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditKit()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveKitAsync()
+    {
+        if (!ValidateRequired(NewKitName, "Kit name", _dialogService))
+            return;
+
+        if (NewPrice < 0)
         {
-            _dialogService.ShowWarning("Kit name is required.");
+            _dialogService.ShowWarning("Price cannot be negative.");
             return;
         }
-        var kit = new SchoolDressKit
+
+        if (IsEditingKit && SelectedKit != null)
         {
-            SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
-            KitName = NewKitName,
-            Description = NewDescription,
-            Price = NewPrice,
-            SizeOptions = NewSizeOptions
-        };
-        await _teacherService.CreateSchoolDressKitAsync(kit);
+            SelectedKit.KitName = NewKitName;
+            SelectedKit.Description = NewDescription;
+            SelectedKit.Price = NewPrice;
+            SelectedKit.SizeOptions = NewSizeOptions;
+
+            await _teacherService.UpdateSchoolDressKitAsync(SelectedKit);
+            _dialogService.ShowInfo("Dress kit updated.");
+        }
+        else
+        {
+            var kit = new SchoolDressKit
+            {
+                SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
+                KitName = NewKitName,
+                Description = NewDescription,
+                Price = NewPrice,
+                SizeOptions = NewSizeOptions
+            };
+
+            await _teacherService.CreateSchoolDressKitAsync(kit);
+            _dialogService.ShowInfo("Dress kit added.");
+        }
+
         await LoadKitsAsync();
-        NewKitName = string.Empty;
-        NewDescription = string.Empty;
-        NewPrice = 0;
-        NewSizeOptions = string.Empty;
+        ResetForm();
     }
 
     [RelayCommand]
@@ -66,6 +112,19 @@ public partial class SchoolDressKitViewModel : BaseViewModel
         {
             await _teacherService.DeleteSchoolDressKitAsync(kit.Id);
             await LoadKitsAsync();
+
+            if (SelectedKit?.Id == kit.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedKit = null;
+        IsEditingKit = false;
+        NewKitName = string.Empty;
+        NewDescription = string.Empty;
+        NewPrice = 0;
+        NewSizeOptions = string.Empty;
     }
 }

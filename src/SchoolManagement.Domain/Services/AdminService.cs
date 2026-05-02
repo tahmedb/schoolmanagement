@@ -213,6 +213,14 @@ public class AdminService : IAdminService
             .ToListAsync();
     }
 
+    public async Task<Student> CreateStudentAsync(Student student)
+    {
+        student.CreatedAt = DateTime.UtcNow;
+        _context.Students.Add(student);
+        await _context.SaveChangesAsync();
+        return student;
+    }
+
     public async Task<IEnumerable<Teacher>> GetTeachersBySchoolAsync(int schoolId)
     {
         return await _context.Teachers
@@ -271,6 +279,14 @@ public class AdminService : IAdminService
     {
         config.CreatedAt = DateTime.UtcNow;
         _context.Configurations.Add(config);
+        await _context.SaveChangesAsync();
+        return config;
+    }
+
+    public async Task<Configuration> UpdateConfigurationAsync(Configuration config)
+    {
+        config.UpdatedAt = DateTime.UtcNow;
+        _context.Configurations.Update(config);
         await _context.SaveChangesAsync();
         return config;
     }
@@ -352,7 +368,7 @@ public class AdminService : IAdminService
     public async Task<IEnumerable<BusSchedule>> GetBusSchedulesAsync(int schoolId)
     {
         return await _context.BusSchedules
-            .Where(b => b.SchoolId == schoolId)
+            .Where(b => b.SchoolId == schoolId && !b.IsDeleted)
             .OrderBy(b => b.RouteName)
             .ToListAsync();
     }
@@ -361,6 +377,14 @@ public class AdminService : IAdminService
     {
         schedule.CreatedAt = DateTime.UtcNow;
         _context.BusSchedules.Add(schedule);
+        await _context.SaveChangesAsync();
+        return schedule;
+    }
+
+    public async Task<BusSchedule> UpdateBusScheduleAsync(BusSchedule schedule)
+    {
+        schedule.UpdatedAt = DateTime.UtcNow;
+        _context.BusSchedules.Update(schedule);
         await _context.SaveChangesAsync();
         return schedule;
     }
@@ -388,6 +412,14 @@ public class AdminService : IAdminService
     {
         holiday.CreatedAt = DateTime.UtcNow;
         _context.Holidays.Add(holiday);
+        await _context.SaveChangesAsync();
+        return holiday;
+    }
+
+    public async Task<Holiday> UpdateHolidayAsync(Holiday holiday)
+    {
+        holiday.UpdatedAt = DateTime.UtcNow;
+        _context.Holidays.Update(holiday);
         await _context.SaveChangesAsync();
         return holiday;
     }
@@ -420,6 +452,14 @@ public class AdminService : IAdminService
         promotion.CreatedAt = DateTime.UtcNow;
         promotion.PromotedAt = DateTime.UtcNow;
         _context.Promotions.Add(promotion);
+        await _context.SaveChangesAsync();
+        return promotion;
+    }
+
+    public async Task<Promotion> UpdatePromotionAsync(Promotion promotion)
+    {
+        promotion.UpdatedAt = DateTime.UtcNow;
+        _context.Promotions.Update(promotion);
         await _context.SaveChangesAsync();
         return promotion;
     }

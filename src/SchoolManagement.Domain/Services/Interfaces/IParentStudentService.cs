@@ -8,6 +8,9 @@ namespace SchoolManagement.Domain.Services.Interfaces;
 
 public interface IParentStudentService
 {
+    Task<Student?> GetStudentByUserIdAsync(int userId);
+    Task<IEnumerable<Student>> GetStudentsByParentUserIdAsync(int parentUserId);
+
     Task<IEnumerable<ExamSchedule>> GetExamSchedulesAsync(int schoolId, int? classId = null);
 
     Task<IEnumerable<ReportCard>> GetReportCardsAsync(int studentId);

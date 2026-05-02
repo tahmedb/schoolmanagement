@@ -106,6 +106,14 @@ public class PrincipalService : IPrincipalService
         return notice;
     }
 
+    public async Task<Notice> UpdateNoticeAsync(Notice notice)
+    {
+        notice.UpdatedAt = DateTime.UtcNow;
+        _context.Notices.Update(notice);
+        await _context.SaveChangesAsync();
+        return notice;
+    }
+
     public async Task DeleteNoticeAsync(int id)
     {
         var notice = await _context.Notices.FindAsync(id);
@@ -236,7 +244,7 @@ public class PrincipalService : IPrincipalService
     public async Task<IEnumerable<BusSchedule>> GetBusSchedulesAsync(int schoolId)
     {
         return await _context.BusSchedules
-            .Where(b => b.SchoolId == schoolId)
+            .Where(b => b.SchoolId == schoolId && !b.IsDeleted)
             .OrderBy(b => b.RouteName)
             .ToListAsync();
     }
@@ -245,6 +253,14 @@ public class PrincipalService : IPrincipalService
     {
         schedule.CreatedAt = DateTime.UtcNow;
         _context.BusSchedules.Add(schedule);
+        await _context.SaveChangesAsync();
+        return schedule;
+    }
+
+    public async Task<BusSchedule> UpdateBusScheduleAsync(BusSchedule schedule)
+    {
+        schedule.UpdatedAt = DateTime.UtcNow;
+        _context.BusSchedules.Update(schedule);
         await _context.SaveChangesAsync();
         return schedule;
     }

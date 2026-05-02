@@ -73,6 +73,14 @@ public class TeacherService : ITeacherService
         return assignment;
     }
 
+    public async Task<Assignment> UpdateAssignmentAsync(Assignment assignment)
+    {
+        assignment.UpdatedAt = DateTime.UtcNow;
+        _context.Assignments.Update(assignment);
+        await _context.SaveChangesAsync();
+        return assignment;
+    }
+
     public async Task DeleteAssignmentAsync(int id)
     {
         var assignment = await _context.Assignments.FindAsync(id);
@@ -102,6 +110,14 @@ public class TeacherService : ITeacherService
     {
         homework.CreatedAt = DateTime.UtcNow;
         _context.Homeworks.Add(homework);
+        await _context.SaveChangesAsync();
+        return homework;
+    }
+
+    public async Task<Homework> UpdateHomeworkAsync(Homework homework)
+    {
+        homework.UpdatedAt = DateTime.UtcNow;
+        _context.Homeworks.Update(homework);
         await _context.SaveChangesAsync();
         return homework;
     }
@@ -137,6 +153,14 @@ public class TeacherService : ITeacherService
     {
         material.CreatedAt = DateTime.UtcNow;
         _context.StudyMaterials.Add(material);
+        await _context.SaveChangesAsync();
+        return material;
+    }
+
+    public async Task<StudyMaterial> UpdateStudyMaterialAsync(StudyMaterial material)
+    {
+        material.UpdatedAt = DateTime.UtcNow;
+        _context.StudyMaterials.Update(material);
         await _context.SaveChangesAsync();
         return material;
     }
@@ -266,6 +290,14 @@ public class TeacherService : ITeacherService
         return kit;
     }
 
+    public async Task<SchoolDressKit> UpdateSchoolDressKitAsync(SchoolDressKit kit)
+    {
+        kit.UpdatedAt = DateTime.UtcNow;
+        _context.SchoolDressKits.Update(kit);
+        await _context.SaveChangesAsync();
+        return kit;
+    }
+
     public async Task DeleteSchoolDressKitAsync(int id)
     {
         var kit = await _context.SchoolDressKits.FindAsync(id);
@@ -297,6 +329,14 @@ public class TeacherService : ITeacherService
     {
         note.CreatedAt = DateTime.UtcNow;
         _context.TutorialNotes.Add(note);
+        await _context.SaveChangesAsync();
+        return note;
+    }
+
+    public async Task<TutorialNote> UpdateTutorialNoteAsync(TutorialNote note)
+    {
+        note.UpdatedAt = DateTime.UtcNow;
+        _context.TutorialNotes.Update(note);
         await _context.SaveChangesAsync();
         return note;
     }

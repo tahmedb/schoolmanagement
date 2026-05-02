@@ -16,10 +16,23 @@ public partial class SiteLinksViewModel : BaseViewModel
     private ObservableCollection<SiteLink> _links = new();
 
     [ObservableProperty]
+    private SiteLink? _selectedLink;
+
+    [ObservableProperty]
+    private bool _isEditingLink;
+
+    [ObservableProperty]
     private string _newTitle = string.Empty;
 
     [ObservableProperty]
     private string _newUrl = string.Empty;
+
+    public string SaveLinkActionText => IsEditingLink ? "Update Link" : "+ Add Link";
+
+    partial void OnIsEditingLinkChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveLinkActionText));
+    }
 
     public SiteLinksViewModel(ISuperAdminService superAdminService, IDialogService dialogService)
     {
@@ -38,17 +51,47 @@ public partial class SiteLinksViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task AddLinkAsync()
+    private void StartEditLink(SiteLink? link)
     {
-        if (string.IsNullOrWhiteSpace(NewTitle))
+        if (link == null)
+            return;
+
+        SelectedLink = link;
+        NewTitle = link.Title;
+        NewUrl = link.Url ?? string.Empty;
+        IsEditingLink = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditLink()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveLinkAsync()
+    {
+        if (!ValidateRequired(NewTitle, "Title", _dialogService)
+            || !ValidateRequired(NewUrl, "URL", _dialogService))
         {
-            _dialogService.ShowWarning("Title is required.");
             return;
         }
-        await _superAdminService.CreateLinkAsync(new SiteLink { Title = NewTitle, Url = NewUrl });
+
+        if (IsEditingLink && SelectedLink != null)
+        {
+            SelectedLink.Title = NewTitle;
+            SelectedLink.Url = NewUrl;
+            await _superAdminService.UpdateLinkAsync(SelectedLink);
+            _dialogService.ShowInfo("Link updated.");
+        }
+        else
+        {
+            await _superAdminService.CreateLinkAsync(new SiteLink { Title = NewTitle, Url = NewUrl });
+            _dialogService.ShowInfo("Link added.");
+        }
+
         await LoadLinksAsync();
-        NewTitle = string.Empty;
-        NewUrl = string.Empty;
+        ResetForm();
     }
 
     [RelayCommand]
@@ -58,6 +101,17 @@ public partial class SiteLinksViewModel : BaseViewModel
         {
             await _superAdminService.DeleteLinkAsync(link.Id);
             await LoadLinksAsync();
+
+            if (SelectedLink?.Id == link.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedLink = null;
+        IsEditingLink = false;
+        NewTitle = string.Empty;
+        NewUrl = string.Empty;
     }
 }

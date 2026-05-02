@@ -31,6 +31,12 @@ public partial class HomeworkViewModel : BaseViewModel
     private ObservableCollection<Homework> _homeworkList = new();
 
     [ObservableProperty]
+    private Homework? _selectedHomework;
+
+    [ObservableProperty]
+    private bool _isEditingHomework;
+
+    [ObservableProperty]
     private string _newTitle = string.Empty;
 
     [ObservableProperty]
@@ -38,6 +44,13 @@ public partial class HomeworkViewModel : BaseViewModel
 
     [ObservableProperty]
     private DateTime _newDueDate = DateTime.Today.AddDays(3);
+
+    public string SaveHomeworkActionText => IsEditingHomework ? "Update" : "+ Assign";
+
+    partial void OnIsEditingHomeworkChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveHomeworkActionText));
+    }
 
     public HomeworkViewModel(ITeacherService teacherService, IAdminService adminService, IDialogService dialogService, ISessionService sessionService)
     {
@@ -72,29 +85,73 @@ public partial class HomeworkViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task CreateHomeworkAsync()
+    private void StartEditHomework(Homework? homework)
     {
-        if (SelectedClass == null || string.IsNullOrWhiteSpace(NewTitle))
+        if (homework == null)
+            return;
+
+        SelectedHomework = homework;
+        SelectedClass = Classes.FirstOrDefault(c => c.Id == homework.ClassId);
+        SelectedSubjectId = homework.SubjectId ?? 0;
+        NewTitle = homework.Title;
+        NewDescription = homework.Description ?? string.Empty;
+        NewDueDate = homework.DueDate;
+        IsEditingHomework = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditHomework()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveHomeworkAsync()
+    {
+        if (SelectedClass == null)
         {
-            _dialogService.ShowWarning("Class and title are required.");
+            _dialogService.ShowWarning("Class is required.");
             return;
         }
 
-        var homework = new Homework
-        {
-            Title = NewTitle,
-            Description = NewDescription,
-            ClassId = SelectedClass.Id,
-            SubjectId = SelectedSubjectId > 0 ? SelectedSubjectId : null,
-            PostedByUserId = _sessionService.CurrentUser?.Id ?? 0,
-            DueDate = NewDueDate
-        };
+        if (!ValidateRequired(NewTitle, "Title", _dialogService))
+            return;
 
-        await _teacherService.CreateHomeworkAsync(homework);
-        _dialogService.ShowInfo("Homework assigned.");
-        NewTitle = string.Empty;
-        NewDescription = string.Empty;
+        if (NewDueDate.Date < DateTime.Today)
+        {
+            _dialogService.ShowWarning("Due date cannot be in the past.");
+            return;
+        }
+
+        if (IsEditingHomework && SelectedHomework != null)
+        {
+            SelectedHomework.Title = NewTitle;
+            SelectedHomework.Description = NewDescription;
+            SelectedHomework.ClassId = SelectedClass.Id;
+            SelectedHomework.SubjectId = SelectedSubjectId > 0 ? SelectedSubjectId : null;
+            SelectedHomework.DueDate = NewDueDate;
+
+            await _teacherService.UpdateHomeworkAsync(SelectedHomework);
+            _dialogService.ShowInfo("Homework updated.");
+        }
+        else
+        {
+            var homework = new Homework
+            {
+                Title = NewTitle,
+                Description = NewDescription,
+                ClassId = SelectedClass.Id,
+                SubjectId = SelectedSubjectId > 0 ? SelectedSubjectId : null,
+                PostedByUserId = _sessionService.CurrentUser?.Id ?? 0,
+                DueDate = NewDueDate
+            };
+
+            await _teacherService.CreateHomeworkAsync(homework);
+            _dialogService.ShowInfo("Homework assigned.");
+        }
+
         await LoadHomeworkAsync();
+        ResetForm();
     }
 
     [RelayCommand]
@@ -104,6 +161,18 @@ public partial class HomeworkViewModel : BaseViewModel
         {
             await _teacherService.DeleteHomeworkAsync(homework.Id);
             await LoadHomeworkAsync();
+
+            if (SelectedHomework?.Id == homework.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedHomework = null;
+        IsEditingHomework = false;
+        NewTitle = string.Empty;
+        NewDescription = string.Empty;
+        NewDueDate = DateTime.Today.AddDays(3);
     }
 }

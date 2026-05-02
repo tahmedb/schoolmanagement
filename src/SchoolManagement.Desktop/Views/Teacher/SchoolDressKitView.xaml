@@ -13,7 +13,10 @@
                     <StackPanel Margin="0,0,12,0"><TextBlock Text="Price" FontSize="12" Foreground="#64748B"/><TextBox Text="{Binding NewPrice}" Width="100" Padding="8,6"/></StackPanel>
                     <StackPanel><TextBlock Text="Size Options" FontSize="12" Foreground="#64748B"/><TextBox Text="{Binding NewSizeOptions}" Width="140" Padding="8,6"/></StackPanel>
                 </WrapPanel>
-                <Button Grid.Column="1" Content="+ Add Kit" Command="{Binding AddKitCommand}" Height="34" Padding="16,0" Background="#3B82F6" Foreground="White" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold" VerticalAlignment="Bottom"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Button Content="{Binding SaveKitActionText}" Command="{Binding SaveKitCommand}" Height="34" Padding="16,0" Background="#3B82F6" Foreground="White" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"/>
+                    <Button Content="Cancel" Command="{Binding CancelEditKitCommand}" Height="34" Padding="12,0" Margin="8,0,0,0" Background="#CBD5E1" Foreground="#0F172A" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"/>
+                </StackPanel>
             </Grid>
         </Border>
         <Border Grid.Row="2" Background="White" CornerRadius="8" Margin="0,15,0,0" BorderBrush="#E2E8F0" BorderThickness="1">
@@ -25,10 +28,13 @@
                         <GridViewColumn Header="Price" Width="100" DisplayMemberBinding="{Binding Price, StringFormat={}{0:C}}"/>
                         <GridViewColumn Header="Sizes" Width="140" DisplayMemberBinding="{Binding SizeOptions}"/>
                         <GridViewColumn Header="Available" Width="80" DisplayMemberBinding="{Binding IsAvailable}"/>
-                        <GridViewColumn Header="Actions" Width="100">
+                        <GridViewColumn Header="Actions" Width="160">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Button Content="Delete" Command="{Binding DataContext.DeleteKitCommand, RelativeSource={RelativeSource AncestorType=ListView}}" CommandParameter="{Binding}" Height="28" Padding="8,0" Background="#EF4444" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Edit" Command="{Binding DataContext.StartEditKitCommand, RelativeSource={RelativeSource AncestorType=ListView}}" CommandParameter="{Binding}" Height="28" Padding="8,0" Margin="0,0,6,0" Background="#0EA5E9" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                        <Button Content="Delete" Command="{Binding DataContext.DeleteKitCommand, RelativeSource={RelativeSource AncestorType=ListView}}" CommandParameter="{Binding}" Height="28" Padding="8,0" Background="#EF4444" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                    </StackPanel>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>

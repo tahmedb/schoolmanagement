@@ -17,6 +17,12 @@ public partial class NoticesViewModel : BaseViewModel
     private ObservableCollection<Notice> _notices = new();
 
     [ObservableProperty]
+    private Notice? _selectedNotice;
+
+    [ObservableProperty]
+    private bool _isEditingNotice;
+
+    [ObservableProperty]
     private string _newTitle = string.Empty;
 
     [ObservableProperty]
@@ -24,6 +30,13 @@ public partial class NoticesViewModel : BaseViewModel
 
     [ObservableProperty]
     private string _newTargetRole = string.Empty;
+
+    public string SaveNoticeActionText => IsEditingNotice ? "Update Notice" : "+ Publish Notice";
+
+    partial void OnIsEditingNoticeChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveNoticeActionText));
+    }
 
     public NoticesViewModel(IPrincipalService principalService, IDialogService dialogService, ISessionService sessionService)
     {
@@ -44,29 +57,59 @@ public partial class NoticesViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task CreateNoticeAsync()
+    private void StartEditNotice(Notice? notice)
     {
-        if (string.IsNullOrWhiteSpace(NewTitle) || string.IsNullOrWhiteSpace(NewContent))
+        if (notice == null)
+            return;
+
+        SelectedNotice = notice;
+        NewTitle = notice.Title;
+        NewContent = notice.Content ?? string.Empty;
+        NewTargetRole = notice.TargetRole ?? string.Empty;
+        IsEditingNotice = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditNotice()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveNoticeAsync()
+    {
+        if (!ValidateRequired(NewTitle, "Title", _dialogService)
+            || !ValidateRequired(NewContent, "Content", _dialogService))
         {
-            _dialogService.ShowWarning("Title and content are required.");
             return;
         }
 
-        var notice = new Notice
+        if (IsEditingNotice && SelectedNotice != null)
         {
-            Title = NewTitle,
-            Content = NewContent,
-            TargetRole = string.IsNullOrWhiteSpace(NewTargetRole) ? null : NewTargetRole,
-            SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
-            PostedByUserId = _sessionService.CurrentUser?.Id ?? 0
-        };
+            SelectedNotice.Title = NewTitle;
+            SelectedNotice.Content = NewContent;
+            SelectedNotice.TargetRole = string.IsNullOrWhiteSpace(NewTargetRole) ? null : NewTargetRole;
 
-        await _principalService.CreateNoticeAsync(notice);
-        _dialogService.ShowInfo("Notice published.");
+            await _principalService.UpdateNoticeAsync(SelectedNotice);
+            _dialogService.ShowInfo("Notice updated.");
+        }
+        else
+        {
+            var notice = new Notice
+            {
+                Title = NewTitle,
+                Content = NewContent,
+                TargetRole = string.IsNullOrWhiteSpace(NewTargetRole) ? null : NewTargetRole,
+                SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
+                PostedByUserId = _sessionService.CurrentUser?.Id ?? 0
+            };
+
+            await _principalService.CreateNoticeAsync(notice);
+            _dialogService.ShowInfo("Notice published.");
+        }
+
         await LoadNoticesAsync();
-        NewTitle = string.Empty;
-        NewContent = string.Empty;
-        NewTargetRole = string.Empty;
+        ResetForm();
     }
 
     [RelayCommand]
@@ -76,6 +119,18 @@ public partial class NoticesViewModel : BaseViewModel
         {
             await _principalService.DeleteNoticeAsync(notice.Id);
             await LoadNoticesAsync();
+
+            if (SelectedNotice?.Id == notice.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedNotice = null;
+        IsEditingNotice = false;
+        NewTitle = string.Empty;
+        NewContent = string.Empty;
+        NewTargetRole = string.Empty;
     }
 }

@@ -13,7 +13,10 @@
                     <StackPanel Margin="0,0,12,0"><TextBlock Text="Class" FontSize="12" Foreground="#64748B"/><ComboBox ItemsSource="{Binding Classes}" SelectedItem="{Binding SelectedClass}" Width="120" DisplayMemberPath="ClassName"/></StackPanel>
                     <StackPanel><TextBlock Text="Subject" FontSize="12" Foreground="#64748B"/><ComboBox ItemsSource="{Binding Subjects}" SelectedItem="{Binding SelectedSubject}" Width="140" DisplayMemberPath="SubjectName"/></StackPanel>
                 </WrapPanel>
-                <Button Grid.Column="1" Content="+ Add Note" Command="{Binding AddNoteCommand}" Height="34" Padding="16,0" Background="#3B82F6" Foreground="White" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold" VerticalAlignment="Bottom"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Button Content="{Binding SaveNoteActionText}" Command="{Binding SaveNoteCommand}" Height="34" Padding="16,0" Background="#3B82F6" Foreground="White" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"/>
+                    <Button Content="Cancel" Command="{Binding CancelEditNoteCommand}" Height="34" Padding="12,0" Margin="8,0,0,0" Background="#CBD5E1" Foreground="#0F172A" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"/>
+                </StackPanel>
             </Grid>
         </Border>
         <Border Grid.Row="2" Background="White" CornerRadius="8" Margin="0,15,0,0" BorderBrush="#E2E8F0" BorderThickness="1">
@@ -25,10 +28,13 @@
                         <GridViewColumn Header="Class" Width="100" DisplayMemberBinding="{Binding Class.ClassName}"/>
                         <GridViewColumn Header="Subject" Width="120" DisplayMemberBinding="{Binding Subject.SubjectName}"/>
                         <GridViewColumn Header="Posted By" Width="150" DisplayMemberBinding="{Binding PostedBy.FullName}"/>
-                        <GridViewColumn Header="Actions" Width="100">
+                        <GridViewColumn Header="Actions" Width="160">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Button Content="Delete" Command="{Binding DataContext.DeleteNoteCommand, RelativeSource={RelativeSource AncestorType=ListView}}" CommandParameter="{Binding}" Height="28" Padding="8,0" Background="#EF4444" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Edit" Command="{Binding DataContext.StartEditNoteCommand, RelativeSource={RelativeSource AncestorType=ListView}}" CommandParameter="{Binding}" Height="28" Padding="8,0" Margin="0,0,6,0" Background="#0EA5E9" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                        <Button Content="Delete" Command="{Binding DataContext.DeleteNoteCommand, RelativeSource={RelativeSource AncestorType=ListView}}" CommandParameter="{Binding}" Height="28" Padding="8,0" Background="#EF4444" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                    </StackPanel>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>

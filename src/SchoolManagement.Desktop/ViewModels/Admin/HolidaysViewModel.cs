@@ -14,9 +14,18 @@ public partial class HolidaysViewModel : BaseViewModel
     private readonly IDialogService _dialogService;
 
     [ObservableProperty] private ObservableCollection<Holiday> _holidays = new();
+    [ObservableProperty] private Holiday? _selectedHoliday;
+    [ObservableProperty] private bool _isEditingHoliday;
     [ObservableProperty] private string _newHolidayName = string.Empty;
     [ObservableProperty] private DateTime _newDate = DateTime.Today;
     [ObservableProperty] private string _newDescription = string.Empty;
+
+    public string SaveHolidayActionText => IsEditingHoliday ? "Update" : "+ Add";
+
+    partial void OnIsEditingHolidayChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveHolidayActionText));
+    }
 
     public HolidaysViewModel(IAdminService adminService, ISessionService sessionService, IDialogService dialogService)
     {
@@ -35,24 +44,55 @@ public partial class HolidaysViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task AddHolidayAsync()
+    private void StartEditHoliday(Holiday? holiday)
     {
-        if (string.IsNullOrWhiteSpace(NewHolidayName))
-        {
-            _dialogService.ShowWarning("Holiday name is required.");
+        if (holiday == null)
             return;
-        }
-        var holiday = new Holiday
+
+        SelectedHoliday = holiday;
+        NewHolidayName = holiday.HolidayName;
+        NewDate = holiday.Date;
+        NewDescription = holiday.Description ?? string.Empty;
+        IsEditingHoliday = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditHoliday()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveHolidayAsync()
+    {
+        if (!ValidateRequired(NewHolidayName, "Holiday name", _dialogService))
+            return;
+
+        if (IsEditingHoliday && SelectedHoliday != null)
         {
-            SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
-            HolidayName = NewHolidayName,
-            Date = NewDate,
-            Description = NewDescription
-        };
-        await _adminService.CreateHolidayAsync(holiday);
+            SelectedHoliday.HolidayName = NewHolidayName;
+            SelectedHoliday.Date = NewDate;
+            SelectedHoliday.Description = NewDescription;
+
+            await _adminService.UpdateHolidayAsync(SelectedHoliday);
+            _dialogService.ShowInfo("Holiday updated.");
+        }
+        else
+        {
+            var holiday = new Holiday
+            {
+                SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
+                HolidayName = NewHolidayName,
+                Date = NewDate,
+                Description = NewDescription
+            };
+
+            await _adminService.CreateHolidayAsync(holiday);
+            _dialogService.ShowInfo("Holiday added.");
+        }
+
         await LoadHolidaysAsync();
-        NewHolidayName = string.Empty;
-        NewDescription = string.Empty;
+        ResetForm();
     }
 
     [RelayCommand]
@@ -62,6 +102,18 @@ public partial class HolidaysViewModel : BaseViewModel
         {
             await _adminService.DeleteHolidayAsync(holiday.Id);
             await LoadHolidaysAsync();
+
+            if (SelectedHoliday?.Id == holiday.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedHoliday = null;
+        IsEditingHoliday = false;
+        NewHolidayName = string.Empty;
+        NewDate = DateTime.Today;
+        NewDescription = string.Empty;
     }
 }

@@ -31,10 +31,14 @@
                         <TextBox Text="{Binding NewDescription}" Width="250" Padding="8,6"/>
                     </StackPanel>
                 </WrapPanel>
-                <Button Grid.Column="1" Content="+ Add Subject" Command="{Binding AddSubjectCommand}"
-                        Height="34" Padding="16,0" Background="#3B82F6" Foreground="White"
-                        BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"
-                        VerticalAlignment="Bottom"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Button Content="{Binding SaveSubjectActionText}" Command="{Binding SaveSubjectCommand}"
+                            Height="34" Padding="16,0" Background="#3B82F6" Foreground="White"
+                            BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"/>
+                    <Button Content="Cancel" Command="{Binding CancelEditSubjectCommand}"
+                            Height="34" Padding="12,0" Margin="8,0,0,0" Background="#CBD5E1" Foreground="#0F172A"
+                            BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"/>
+                </StackPanel>
             </Grid>
         </Border>
 
@@ -46,12 +50,17 @@
                         <GridViewColumn Header="Subject Name" Width="200" DisplayMemberBinding="{Binding SubjectName}"/>
                         <GridViewColumn Header="Code" Width="100" DisplayMemberBinding="{Binding SubjectCode}"/>
                         <GridViewColumn Header="Description" Width="300" DisplayMemberBinding="{Binding Description}"/>
-                        <GridViewColumn Header="Actions" Width="120">
+                        <GridViewColumn Header="Actions" Width="170">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Button Content="Delete" Command="{Binding DataContext.DeleteSubjectCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
-                                            CommandParameter="{Binding}" Height="28" Padding="8,0"
-                                            Background="#EF4444" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Edit" Command="{Binding DataContext.StartEditSubjectCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
+                                                CommandParameter="{Binding}" Height="28" Padding="8,0" Margin="0,0,6,0"
+                                                Background="#0EA5E9" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                        <Button Content="Delete" Command="{Binding DataContext.DeleteSubjectCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
+                                                CommandParameter="{Binding}" Height="28" Padding="8,0"
+                                                Background="#EF4444" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                    </StackPanel>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>

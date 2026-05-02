@@ -29,17 +29,35 @@
                                  BorderBrush="#CBD5E1" BorderThickness="1"/>
                     </StackPanel>
                 </StackPanel>
-                <Button Grid.Column="1" Content="+ Add Link" Command="{Binding AddLinkCommand}"
-                        Height="34" Padding="16,0" Background="#3B82F6" Foreground="White"
-                        BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"
-                        VerticalAlignment="Bottom"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Button Content="{Binding SaveLinkActionText}" Command="{Binding SaveLinkCommand}"
+                            Height="34" Padding="16,0" Background="#3B82F6" Foreground="White"
+                            BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"/>
+                    <Button Content="Cancel" Command="{Binding CancelEditLinkCommand}" Height="34" Padding="12,0" Margin="8,0,0,0" Background="#CBD5E1" Foreground="#0F172A" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"/>
+                </StackPanel>
             </Grid>
         </Border>
 
         <Border Grid.Row="2" Background="White" CornerRadius="8" Margin="0,15,0,0" Padding="0"
                 BorderBrush="#E2E8F0" BorderThickness="1">
-            <ListBox ItemsSource="{Binding Links}" DisplayMemberPath="Title"
-                     BorderThickness="0" Margin="10"/>
+            <ListView ItemsSource="{Binding Links}" BorderThickness="0" Margin="10">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Title" Width="220" DisplayMemberBinding="{Binding Title}"/>
+                        <GridViewColumn Header="URL" Width="380" DisplayMemberBinding="{Binding Url}"/>
+                        <GridViewColumn Header="Actions" Width="170">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Edit" Command="{Binding DataContext.StartEditLinkCommand, RelativeSource={RelativeSource AncestorType=ListView}}" CommandParameter="{Binding}" Height="28" Padding="8,0" Margin="0,0,6,0" Background="#0EA5E9" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                        <Button Content="Delete" Command="{Binding DataContext.DeleteLinkCommand, RelativeSource={RelativeSource AncestorType=ListView}}" CommandParameter="{Binding}" Height="28" Padding="8,0" Background="#EF4444" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                    </GridView>
+                </ListView.View>
+            </ListView>
         </Border>
     </Grid>
 </UserControl>

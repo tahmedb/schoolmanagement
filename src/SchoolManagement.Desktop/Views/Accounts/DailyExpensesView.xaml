@@ -81,12 +81,17 @@
                         <GridViewColumn Header="Description" Width="280" DisplayMemberBinding="{Binding Description}"/>
                         <GridViewColumn Header="Amount" Width="100" DisplayMemberBinding="{Binding Amount, StringFormat={}{0:C}}"/>
                         <GridViewColumn Header="Entered By" Width="150" DisplayMemberBinding="{Binding EnteredBy.FullName}"/>
-                        <GridViewColumn Header="Actions" Width="100">
+                        <GridViewColumn Header="Actions" Width="170">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Button Content="Delete" Command="{Binding DataContext.DeleteExpenseCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
-                                            CommandParameter="{Binding}" Height="28" Padding="8,0"
-                                            Background="#EF4444" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Edit" Command="{Binding DataContext.StartEditExpenseCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
+                                                CommandParameter="{Binding}" Height="28" Padding="8,0" Margin="0,0,6,0"
+                                                Background="#0EA5E9" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                        <Button Content="Delete" Command="{Binding DataContext.DeleteExpenseCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
+                                                CommandParameter="{Binding}" Height="28" Padding="8,0"
+                                                Background="#EF4444" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                    </StackPanel>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>

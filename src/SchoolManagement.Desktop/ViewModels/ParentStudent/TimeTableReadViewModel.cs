@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using SchoolManagement.Desktop.Services;
 using SchoolManagement.Domain.Entities.Admin;
 using SchoolManagement.Domain.Entities.Principal;
+using SchoolManagement.Domain.Enums;
 using SchoolManagement.Domain.Services.Interfaces;
 
 namespace SchoolManagement.Desktop.ViewModels.ParentStudent;
@@ -31,7 +32,14 @@ public partial class TimeTableReadViewModel : BaseViewModel
         var schoolId = _sessionService.CurrentUser?.SchoolId ?? 0;
         var items = await _adminService.GetClassesAsync(schoolId);
         Classes = new ObservableCollection<Class>(items);
-        _ = LoadTimeTableAsync();
+
+        var classId = await ResolveClassIdAsync();
+        if (classId > 0)
+        {
+            SelectedClass = Classes.FirstOrDefault(c => c.Id == classId);
+        }
+
+        await LoadTimeTableAsync();
     }
 
     [RelayCommand]
@@ -40,5 +48,21 @@ public partial class TimeTableReadViewModel : BaseViewModel
         var schoolId = _sessionService.CurrentUser?.SchoolId ?? 0;
         var items = await _parentStudentService.GetTimeTableAsync(schoolId, SelectedClass?.Id);
         Entries = new ObservableCollection<TimeTable>(items);
+    }
+
+    private async Task<int> ResolveClassIdAsync()
+    {
+        var userId = _sessionService.CurrentUser?.Id ?? 0;
+        if (userId == 0)
+            return 0;
+
+        if (_sessionService.CurrentRole == Role.Parent)
+        {
+            var students = await _parentStudentService.GetStudentsByParentUserIdAsync(userId);
+            return students.FirstOrDefault()?.ClassId ?? 0;
+        }
+
+        var student = await _parentStudentService.GetStudentByUserIdAsync(userId);
+        return student?.ClassId ?? 0;
     }
 }

@@ -31,6 +31,12 @@ public partial class AssignmentsViewModel : BaseViewModel
     private ObservableCollection<Assignment> _assignments = new();
 
     [ObservableProperty]
+    private Assignment? _selectedAssignment;
+
+    [ObservableProperty]
+    private bool _isEditingAssignment;
+
+    [ObservableProperty]
     private string _newTitle = string.Empty;
 
     [ObservableProperty]
@@ -41,6 +47,13 @@ public partial class AssignmentsViewModel : BaseViewModel
 
     [ObservableProperty]
     private int _newMaxMarks = 100;
+
+    public string SaveAssignmentActionText => IsEditingAssignment ? "Update" : "+ Create";
+
+    partial void OnIsEditingAssignmentChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveAssignmentActionText));
+    }
 
     public AssignmentsViewModel(ITeacherService teacherService, IAdminService adminService, IDialogService dialogService, ISessionService sessionService)
     {
@@ -75,30 +88,79 @@ public partial class AssignmentsViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task CreateAssignmentAsync()
+    private void StartEditAssignment(Assignment? assignment)
     {
-        if (SelectedClass == null || string.IsNullOrWhiteSpace(NewTitle))
+        if (assignment == null)
+            return;
+
+        SelectedAssignment = assignment;
+        SelectedClass = Classes.FirstOrDefault(c => c.Id == assignment.ClassId);
+        SelectedSubjectId = assignment.SubjectId ?? 0;
+        NewTitle = assignment.Title;
+        NewDescription = assignment.Description ?? string.Empty;
+        NewDueDate = assignment.DueDate;
+        NewMaxMarks = assignment.MaxMarks;
+        IsEditingAssignment = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditAssignment()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveAssignmentAsync()
+    {
+        if (SelectedClass == null)
         {
-            _dialogService.ShowWarning("Class and title are required.");
+            _dialogService.ShowWarning("Class is required.");
             return;
         }
 
-        var assignment = new Assignment
+        if (!ValidateRequired(NewTitle, "Title", _dialogService)
+            || !ValidatePositive(NewMaxMarks, "Max marks", _dialogService))
         {
-            Title = NewTitle,
-            Description = NewDescription,
-            ClassId = SelectedClass.Id,
-            SubjectId = SelectedSubjectId > 0 ? SelectedSubjectId : null,
-            PostedByUserId = _sessionService.CurrentUser?.Id ?? 0,
-            DueDate = NewDueDate,
-            MaxMarks = NewMaxMarks
-        };
+            return;
+        }
 
-        await _teacherService.CreateAssignmentAsync(assignment);
-        _dialogService.ShowInfo("Assignment created.");
-        NewTitle = string.Empty;
-        NewDescription = string.Empty;
+        if (NewDueDate.Date < DateTime.Today)
+        {
+            _dialogService.ShowWarning("Due date cannot be in the past.");
+            return;
+        }
+
+        if (IsEditingAssignment && SelectedAssignment != null)
+        {
+            SelectedAssignment.Title = NewTitle;
+            SelectedAssignment.Description = NewDescription;
+            SelectedAssignment.ClassId = SelectedClass.Id;
+            SelectedAssignment.SubjectId = SelectedSubjectId > 0 ? SelectedSubjectId : null;
+            SelectedAssignment.DueDate = NewDueDate;
+            SelectedAssignment.MaxMarks = NewMaxMarks;
+
+            await _teacherService.UpdateAssignmentAsync(SelectedAssignment);
+            _dialogService.ShowInfo("Assignment updated.");
+        }
+        else
+        {
+            var assignment = new Assignment
+            {
+                Title = NewTitle,
+                Description = NewDescription,
+                ClassId = SelectedClass.Id,
+                SubjectId = SelectedSubjectId > 0 ? SelectedSubjectId : null,
+                PostedByUserId = _sessionService.CurrentUser?.Id ?? 0,
+                DueDate = NewDueDate,
+                MaxMarks = NewMaxMarks
+            };
+
+            await _teacherService.CreateAssignmentAsync(assignment);
+            _dialogService.ShowInfo("Assignment created.");
+        }
+
         await LoadAssignmentsAsync();
+        ResetForm();
     }
 
     [RelayCommand]
@@ -108,6 +170,19 @@ public partial class AssignmentsViewModel : BaseViewModel
         {
             await _teacherService.DeleteAssignmentAsync(assignment.Id);
             await LoadAssignmentsAsync();
+
+            if (SelectedAssignment?.Id == assignment.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedAssignment = null;
+        IsEditingAssignment = false;
+        NewTitle = string.Empty;
+        NewDescription = string.Empty;
+        NewDueDate = DateTime.Today.AddDays(7);
+        NewMaxMarks = 100;
     }
 }

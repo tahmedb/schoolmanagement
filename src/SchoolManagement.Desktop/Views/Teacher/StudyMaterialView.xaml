@@ -42,9 +42,12 @@
                         <TextBox Text="{Binding NewDescription}" Width="200" Padding="8,6"/>
                     </StackPanel>
                 </WrapPanel>
-                <Button Grid.Column="1" Content="+ Upload" Command="{Binding CreateMaterialCommand}"
-                        Height="34" Padding="14,0" Background="#3B82F6" Foreground="White"
-                        BorderThickness="0" Cursor="Hand" FontWeight="SemiBold" VerticalAlignment="Bottom"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Button Content="{Binding SaveMaterialActionText}" Command="{Binding SaveMaterialCommand}"
+                            Height="34" Padding="14,0" Background="#3B82F6" Foreground="White"
+                            BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"/>
+                    <Button Content="Cancel" Command="{Binding CancelEditMaterialCommand}" Height="34" Padding="12,0" Margin="8,0,0,0" Background="#CBD5E1" Foreground="#0F172A" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"/>
+                </StackPanel>
             </Grid>
         </Border>
 
@@ -59,12 +62,15 @@
                         <GridViewColumn Header="Class" Width="120" DisplayMemberBinding="{Binding Class.ClassName}"/>
                         <GridViewColumn Header="Description" Width="250" DisplayMemberBinding="{Binding Description}"/>
                         <GridViewColumn Header="Posted By" Width="150" DisplayMemberBinding="{Binding PostedBy.FullName}"/>
-                        <GridViewColumn Header="Actions" Width="100">
+                        <GridViewColumn Header="Actions" Width="160">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Button Content="Delete" Command="{Binding DataContext.DeleteMaterialCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
-                                            CommandParameter="{Binding}" Height="28" Padding="8,0"
-                                            Background="#EF4444" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Edit" Command="{Binding DataContext.StartEditMaterialCommand, RelativeSource={RelativeSource AncestorType=ListView}}" CommandParameter="{Binding}" Height="28" Padding="8,0" Margin="0,0,6,0" Background="#0EA5E9" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                        <Button Content="Delete" Command="{Binding DataContext.DeleteMaterialCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
+                                                CommandParameter="{Binding}" Height="28" Padding="8,0"
+                                                Background="#EF4444" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                    </StackPanel>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>

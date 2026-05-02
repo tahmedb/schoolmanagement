@@ -25,6 +25,12 @@ public partial class TimeTableViewModel : BaseViewModel
     private ObservableCollection<TimeTable> _entries = new();
 
     [ObservableProperty]
+    private TimeTable? _selectedEntry;
+
+    [ObservableProperty]
+    private bool _isEditingEntry;
+
+    [ObservableProperty]
     private string _newDayOfWeek = "Monday";
 
     [ObservableProperty]
@@ -41,6 +47,13 @@ public partial class TimeTableViewModel : BaseViewModel
 
     [ObservableProperty]
     private ObservableCollection<Subject> _subjects = new();
+
+    public string SaveEntryActionText => IsEditingEntry ? "Update" : "+ Add";
+
+    partial void OnIsEditingEntryChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveEntryActionText));
+    }
 
     public TimeTableViewModel(IPrincipalService principalService, IAdminService adminService, IDialogService dialogService, ISessionService sessionService)
     {
@@ -76,24 +89,81 @@ public partial class TimeTableViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task AddEntryAsync()
+    private void StartEditEntry(TimeTable? entry)
     {
-        if (SelectedClass == null) return;
+        if (entry == null)
+            return;
 
-        var entry = new TimeTable
+        SelectedEntry = entry;
+        NewDayOfWeek = entry.DayOfWeek;
+        NewStartTime = entry.StartTime;
+        NewEndTime = entry.EndTime;
+        NewSubjectId = entry.SubjectId ?? 0;
+        NewRoomNumber = entry.RoomNumber ?? string.Empty;
+        IsEditingEntry = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditEntry()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveEntryAsync()
+    {
+        if (SelectedClass == null)
         {
-            SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
-            ClassId = SelectedClass.Id,
-            SubjectId = NewSubjectId,
-            DayOfWeek = NewDayOfWeek,
-            StartTime = NewStartTime,
-            EndTime = NewEndTime,
-            RoomNumber = NewRoomNumber
-        };
+            _dialogService.ShowWarning("Class is required.");
+            return;
+        }
 
-        await _principalService.CreateTimeTableEntryAsync(entry);
-        _dialogService.ShowInfo("Entry added.");
+        if (!ValidateRequired(NewDayOfWeek, "Day", _dialogService))
+            return;
+
+        if (NewSubjectId <= 0)
+        {
+            _dialogService.ShowWarning("Subject is required.");
+            return;
+        }
+
+        if (NewStartTime >= NewEndTime)
+        {
+            _dialogService.ShowWarning("Start time must be earlier than end time.");
+            return;
+        }
+
+        if (IsEditingEntry && SelectedEntry != null)
+        {
+            SelectedEntry.ClassId = SelectedClass.Id;
+            SelectedEntry.SubjectId = NewSubjectId;
+            SelectedEntry.DayOfWeek = NewDayOfWeek;
+            SelectedEntry.StartTime = NewStartTime;
+            SelectedEntry.EndTime = NewEndTime;
+            SelectedEntry.RoomNumber = NewRoomNumber;
+
+            await _principalService.UpdateTimeTableEntryAsync(SelectedEntry);
+            _dialogService.ShowInfo("Entry updated.");
+        }
+        else
+        {
+            var entry = new TimeTable
+            {
+                SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
+                ClassId = SelectedClass.Id,
+                SubjectId = NewSubjectId,
+                DayOfWeek = NewDayOfWeek,
+                StartTime = NewStartTime,
+                EndTime = NewEndTime,
+                RoomNumber = NewRoomNumber
+            };
+
+            await _principalService.CreateTimeTableEntryAsync(entry);
+            _dialogService.ShowInfo("Entry added.");
+        }
+
         await LoadTimeTableAsync();
+        ResetForm();
     }
 
     [RelayCommand]
@@ -103,6 +173,20 @@ public partial class TimeTableViewModel : BaseViewModel
         {
             await _principalService.DeleteTimeTableEntryAsync(entry.Id);
             await LoadTimeTableAsync();
+
+            if (SelectedEntry?.Id == entry.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedEntry = null;
+        IsEditingEntry = false;
+        NewDayOfWeek = "Monday";
+        NewStartTime = new TimeSpan(8, 0, 0);
+        NewEndTime = new TimeSpan(9, 0, 0);
+        NewSubjectId = 0;
+        NewRoomNumber = string.Empty;
     }
 }

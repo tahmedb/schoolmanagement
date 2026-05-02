@@ -17,6 +17,12 @@ public partial class EventsViewModel : BaseViewModel
     private ObservableCollection<Event> _events = new();
 
     [ObservableProperty]
+    private Event? _selectedEvent;
+
+    [ObservableProperty]
+    private bool _isEditingEvent;
+
+    [ObservableProperty]
     private string _newTitle = string.Empty;
 
     [ObservableProperty]
@@ -27,6 +33,13 @@ public partial class EventsViewModel : BaseViewModel
 
     [ObservableProperty]
     private string _newLocation = string.Empty;
+
+    public string SaveEventActionText => IsEditingEvent ? "Update Event" : "+ Add Event";
+
+    partial void OnIsEditingEventChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveEventActionText));
+    }
 
     public EventsViewModel(IAdminService adminService, IDialogService dialogService, ISessionService sessionService)
     {
@@ -47,29 +60,65 @@ public partial class EventsViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task AddEventAsync()
+    private void StartEditEvent(Event? evt)
     {
-        if (string.IsNullOrWhiteSpace(NewTitle))
+        if (evt == null)
+            return;
+
+        SelectedEvent = evt;
+        NewTitle = evt.Title;
+        NewDescription = evt.Description ?? string.Empty;
+        NewEventDate = evt.EventDate;
+        NewLocation = evt.Location ?? string.Empty;
+        IsEditingEvent = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditEvent()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveEventAsync()
+    {
+        if (!ValidateRequired(NewTitle, "Event title", _dialogService))
+            return;
+
+        if (NewEventDate.Date < DateTime.Today)
         {
-            _dialogService.ShowWarning("Event title is required.");
+            _dialogService.ShowWarning("Event date cannot be in the past.");
             return;
         }
 
-        var evt = new Event
+        if (IsEditingEvent && SelectedEvent != null)
         {
-            Title = NewTitle,
-            Description = NewDescription,
-            EventDate = NewEventDate,
-            Location = NewLocation,
-            SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
-            CreatedByUserId = _sessionService.CurrentUser?.Id ?? 0
-        };
+            SelectedEvent.Title = NewTitle;
+            SelectedEvent.Description = NewDescription;
+            SelectedEvent.EventDate = NewEventDate;
+            SelectedEvent.Location = NewLocation;
 
-        await _adminService.CreateEventAsync(evt);
+            await _adminService.UpdateEventAsync(SelectedEvent);
+            _dialogService.ShowInfo("Event updated.");
+        }
+        else
+        {
+            var evt = new Event
+            {
+                Title = NewTitle,
+                Description = NewDescription,
+                EventDate = NewEventDate,
+                Location = NewLocation,
+                SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
+                CreatedByUserId = _sessionService.CurrentUser?.Id ?? 0
+            };
+
+            await _adminService.CreateEventAsync(evt);
+            _dialogService.ShowInfo("Event added.");
+        }
+
         await LoadEventsAsync();
-        NewTitle = string.Empty;
-        NewDescription = string.Empty;
-        NewLocation = string.Empty;
+        ResetForm();
     }
 
     [RelayCommand]
@@ -79,6 +128,19 @@ public partial class EventsViewModel : BaseViewModel
         {
             await _adminService.DeleteEventAsync(evt.Id);
             await LoadEventsAsync();
+
+            if (SelectedEvent?.Id == evt.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedEvent = null;
+        IsEditingEvent = false;
+        NewTitle = string.Empty;
+        NewDescription = string.Empty;
+        NewLocation = string.Empty;
+        NewEventDate = DateTime.Today.AddDays(1);
     }
 }

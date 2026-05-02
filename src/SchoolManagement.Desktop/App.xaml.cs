@@ -87,7 +87,7 @@ public partial class App : Application
         services.AddTransient<EventsView>();
         services.AddTransient<NewsView>();
 
-        services.AddTransient<AttendanceView>();
+        services.AddTransient<Views.Principal.AttendanceView>();
         services.AddTransient<TimeTableView>();
         services.AddTransient<NoticesView>();
         services.AddTransient<LeaveApplicationsView>();
@@ -187,6 +187,17 @@ public partial class App : Application
         services.AddTransient<Views.Teacher.ExamScheduleReadView>();
         services.AddTransient<ViewModels.Teacher.StudentReportsViewModel>();
         services.AddTransient<Views.Teacher.StudentReportsView>();
+
+        services.AddTransient<ViewModels.ParentStudent.AttendanceViewModel>();
+        services.AddTransient<Views.ParentStudent.AttendanceView>();
+        services.AddTransient<ViewModels.ParentStudent.ViewAssignmentsViewModel>();
+        services.AddTransient<Views.ParentStudent.ViewAssignmentsView>();
+        services.AddTransient<ViewModels.ParentStudent.ViewHomeworkViewModel>();
+        services.AddTransient<Views.ParentStudent.ViewHomeworkView>();
+        services.AddTransient<ViewModels.ParentStudent.BusScheduleViewModel>();
+        services.AddTransient<Views.ParentStudent.BusScheduleView>();
+        services.AddTransient<ViewModels.ParentStudent.FeesStructureViewModel>();
+        services.AddTransient<Views.ParentStudent.FeesStructureView>();
 
         services.AddTransient<ViewModels.ParentStudent.ViewEventsViewModel>();
         services.AddTransient<Views.ParentStudent.ViewEventsView>();

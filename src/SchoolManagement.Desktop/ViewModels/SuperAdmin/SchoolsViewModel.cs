@@ -16,6 +16,12 @@ public partial class SchoolsViewModel : BaseViewModel
     private ObservableCollection<School> _schools = new();
 
     [ObservableProperty]
+    private School? _selectedSchool;
+
+    [ObservableProperty]
+    private bool _isEditingSchool;
+
+    [ObservableProperty]
     private string _newName = string.Empty;
 
     [ObservableProperty]
@@ -26,6 +32,13 @@ public partial class SchoolsViewModel : BaseViewModel
 
     [ObservableProperty]
     private string _newAddress = string.Empty;
+
+    public string SaveSchoolActionText => IsEditingSchool ? "Update School" : "+ Add School";
+
+    partial void OnIsEditingSchoolChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveSchoolActionText));
+    }
 
     public SchoolsViewModel(ISuperAdminService superAdminService, IDialogService dialogService)
     {
@@ -44,26 +57,60 @@ public partial class SchoolsViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task AddSchoolAsync()
+    private void StartEditSchool(School? school)
     {
-        if (string.IsNullOrWhiteSpace(NewName))
+        if (school == null)
+            return;
+
+        SelectedSchool = school;
+        NewName = school.Name;
+        NewEmail = school.ContactEmail ?? string.Empty;
+        NewPhone = school.ContactPhone ?? string.Empty;
+        NewAddress = school.Address ?? string.Empty;
+        IsEditingSchool = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditSchool()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveSchoolAsync()
+    {
+        if (!ValidateRequired(NewName, "School name", _dialogService)
+            || !ValidatePhone(NewPhone, "Phone", _dialogService))
         {
-            _dialogService.ShowWarning("School name is required.");
             return;
         }
-        var school = new School
+
+        if (IsEditingSchool && SelectedSchool != null)
         {
-            Name = NewName,
-            ContactEmail = NewEmail,
-            ContactPhone = NewPhone,
-            Address = NewAddress
-        };
-        await _superAdminService.AddSchoolAsync(school);
+            SelectedSchool.Name = NewName;
+            SelectedSchool.ContactEmail = NewEmail;
+            SelectedSchool.ContactPhone = NewPhone;
+            SelectedSchool.Address = NewAddress;
+
+            await _superAdminService.UpdateSchoolAsync(SelectedSchool);
+            _dialogService.ShowInfo("School updated.");
+        }
+        else
+        {
+            var school = new School
+            {
+                Name = NewName,
+                ContactEmail = NewEmail,
+                ContactPhone = NewPhone,
+                Address = NewAddress
+            };
+
+            await _superAdminService.AddSchoolAsync(school);
+            _dialogService.ShowInfo("School added.");
+        }
+
         await LoadSchoolsAsync();
-        NewName = string.Empty;
-        NewEmail = string.Empty;
-        NewPhone = string.Empty;
-        NewAddress = string.Empty;
+        ResetForm();
     }
 
     [RelayCommand]
@@ -73,6 +120,19 @@ public partial class SchoolsViewModel : BaseViewModel
         {
             await _superAdminService.DeleteSchoolAsync(school.Id);
             await LoadSchoolsAsync();
+
+            if (SelectedSchool?.Id == school.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedSchool = null;
+        IsEditingSchool = false;
+        NewName = string.Empty;
+        NewEmail = string.Empty;
+        NewPhone = string.Empty;
+        NewAddress = string.Empty;
     }
 }

@@ -36,13 +36,14 @@
                     </StackPanel>
                     <StackPanel Margin="0,0,12,0">
                         <TextBlock Text="Role" FontSize="12" Foreground="#64748B" Margin="0,0,0,4"/>
-                        <ComboBox Text="{Binding NewRole}" Width="120" Padding="8,6" SelectedIndex="2">
+                        <ComboBox SelectedValue="{Binding NewRole}" SelectedValuePath="Content" Width="120" Padding="8,6">
                             <ComboBox.Items>
                                 <ComboBoxItem Content="Admin"/>
                                 <ComboBoxItem Content="Principal"/>
                                 <ComboBoxItem Content="Teacher"/>
                                 <ComboBoxItem Content="Parent"/>
                                 <ComboBoxItem Content="Student"/>
+                                <ComboBoxItem Content="Accounts"/>
                             </ComboBox.Items>
                         </ComboBox>
                     </StackPanel>

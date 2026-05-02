@@ -19,6 +19,7 @@ public interface IPrincipalService
 
     Task<IEnumerable<Notice>> GetNoticesAsync(int schoolId);
     Task<Notice> CreateNoticeAsync(Notice notice);
+    Task<Notice> UpdateNoticeAsync(Notice notice);
     Task DeleteNoticeAsync(int id);
 
     Task<IEnumerable<LeaveApplication>> GetLeaveApplicationsAsync(int schoolId);
@@ -38,6 +39,7 @@ public interface IPrincipalService
 
     Task<IEnumerable<BusSchedule>> GetBusSchedulesAsync(int schoolId);
     Task<BusSchedule> CreateBusScheduleAsync(BusSchedule schedule);
+    Task<BusSchedule> UpdateBusScheduleAsync(BusSchedule schedule);
     Task DeleteBusScheduleAsync(int id);
 
     Task<IEnumerable<BirthdayGreeting>> GetBirthdayGreetingsAsync(int schoolId);

@@ -7,5 +7,6 @@ public enum Role
     Principal,
     Teacher,
     Parent,
-    Student
+    Student,
+    Accounts
 }

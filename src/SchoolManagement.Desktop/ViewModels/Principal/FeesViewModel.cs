@@ -27,12 +27,19 @@ public partial class FeesViewModel : BaseViewModel
         _ = LoadFeesAsync();
     }
 
+    partial void OnFilterStudentIdChanged(int value)
+    {
+        _ = LoadFeesAsync();
+    }
+
     [RelayCommand]
     private async Task LoadFeesAsync()
     {
         var schoolId = _sessionService.CurrentUser?.SchoolId ?? 0;
+        int? studentId = FilterStudentId > 0 ? FilterStudentId : null;
+
         SetBusy(true, "Loading fees...");
-        var items = await _principalService.GetFeesAsync(schoolId, null);
+        var items = await _principalService.GetFeesAsync(schoolId, studentId);
         Fees = new ObservableCollection<Fee>(items);
         SetBusy(false);
     }

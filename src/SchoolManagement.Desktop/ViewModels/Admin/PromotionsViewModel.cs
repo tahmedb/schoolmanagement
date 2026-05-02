@@ -21,6 +21,15 @@ public partial class PromotionsViewModel : BaseViewModel
     [ObservableProperty] private Class? _toClass;
     [ObservableProperty] private string _academicYear = DateTime.Today.Year + "-" + (DateTime.Today.Year + 1);
     [ObservableProperty] private string _remarks = string.Empty;
+    [ObservableProperty] private Promotion? _selectedPromotion;
+    [ObservableProperty] private bool _isEditingPromotion;
+
+    public string SavePromotionActionText => IsEditingPromotion ? "Update" : "Promote";
+
+    partial void OnIsEditingPromotionChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SavePromotionActionText));
+    }
 
     public PromotionsViewModel(IAdminService adminService, ISessionService sessionService, IDialogService dialogService)
     {
@@ -51,27 +60,74 @@ public partial class PromotionsViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task PromoteStudentAsync()
+    private void StartEditPromotion(Promotion? promotion)
+    {
+        if (promotion == null)
+            return;
+
+        SelectedPromotion = promotion;
+        SelectedStudent = Students.FirstOrDefault(s => s.Id == promotion.StudentId);
+        FromClass = Classes.FirstOrDefault(c => c.Id == promotion.FromClassId);
+        ToClass = Classes.FirstOrDefault(c => c.Id == promotion.ToClassId);
+        AcademicYear = promotion.AcademicYear;
+        Remarks = promotion.Remarks ?? string.Empty;
+        IsEditingPromotion = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditPromotion()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SavePromotionAsync()
     {
         if (SelectedStudent == null || FromClass == null || ToClass == null)
         {
             _dialogService.ShowWarning("Please select student, from class, and to class.");
             return;
         }
-        var promotion = new Promotion
+
+        if (!ValidateRequired(AcademicYear, "Academic year", _dialogService))
+            return;
+
+        if (FromClass.Id == ToClass.Id)
         {
-            StudentId = SelectedStudent.Id,
-            FromClassId = FromClass.Id,
-            ToClassId = ToClass.Id,
-            AcademicYear = AcademicYear,
-            Remarks = Remarks,
-            Status = "Promoted",
-            PromotedByUserId = _sessionService.CurrentUser?.Id ?? 0
-        };
-        await _adminService.CreatePromotionAsync(promotion);
+            _dialogService.ShowWarning("From Class and To Class cannot be the same.");
+            return;
+        }
+
+        if (IsEditingPromotion && SelectedPromotion != null)
+        {
+            SelectedPromotion.StudentId = SelectedStudent.Id;
+            SelectedPromotion.FromClassId = FromClass.Id;
+            SelectedPromotion.ToClassId = ToClass.Id;
+            SelectedPromotion.AcademicYear = AcademicYear;
+            SelectedPromotion.Remarks = Remarks;
+
+            await _adminService.UpdatePromotionAsync(SelectedPromotion);
+            _dialogService.ShowInfo("Promotion updated.");
+        }
+        else
+        {
+            var promotion = new Promotion
+            {
+                StudentId = SelectedStudent.Id,
+                FromClassId = FromClass.Id,
+                ToClassId = ToClass.Id,
+                AcademicYear = AcademicYear,
+                Remarks = Remarks,
+                Status = "Promoted",
+                PromotedByUserId = _sessionService.CurrentUser?.Id ?? 0
+            };
+
+            await _adminService.CreatePromotionAsync(promotion);
+            _dialogService.ShowInfo("Student promoted successfully.");
+        }
+
         await LoadPromotionsAsync();
-        Remarks = string.Empty;
-        _dialogService.ShowInfo("Student promoted successfully.");
+        ResetForm();
     }
 
     [RelayCommand]
@@ -81,6 +137,17 @@ public partial class PromotionsViewModel : BaseViewModel
         {
             await _adminService.DeletePromotionAsync(promotion.Id);
             await LoadPromotionsAsync();
+
+            if (SelectedPromotion?.Id == promotion.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedPromotion = null;
+        IsEditingPromotion = false;
+        Remarks = string.Empty;
+        AcademicYear = DateTime.Today.Year + "-" + (DateTime.Today.Year + 1);
     }
 }

@@ -36,6 +36,14 @@ public class AccountsService : IAccountsService
         return expense;
     }
 
+    public async Task<DailyExpense> UpdateDailyExpenseAsync(DailyExpense expense)
+    {
+        expense.UpdatedAt = DateTime.UtcNow;
+        _context.DailyExpenses.Update(expense);
+        await _context.SaveChangesAsync();
+        return expense;
+    }
+
     public async Task DeleteDailyExpenseAsync(int id)
     {
         var expense = await _context.DailyExpenses.FindAsync(id);

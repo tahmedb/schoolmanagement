@@ -20,31 +20,50 @@
                 <StackPanel Grid.Column="0" Orientation="Horizontal">
                     <StackPanel Margin="0,0,15,0">
                         <TextBlock Text="Title" FontSize="12" Foreground="#64748B" Margin="0,0,0,4"/>
-                        <TextBox x:Name="TitleBox" Text="{Binding NewTitle}" Width="200" Padding="8,6"
+                        <TextBox Text="{Binding NewTitle}" Width="200" Padding="8,6"
                                  BorderBrush="#CBD5E1" BorderThickness="1"/>
                     </StackPanel>
                     <StackPanel Margin="0,0,15,0">
                         <TextBlock Text="URL" FontSize="12" Foreground="#64748B" Margin="0,0,0,4"/>
-                        <TextBox x:Name="UrlBox" Text="{Binding NewUrl}" Width="250" Padding="8,6"
+                        <TextBox Text="{Binding NewUrl}" Width="250" Padding="8,6"
                                  BorderBrush="#CBD5E1" BorderThickness="1"/>
                     </StackPanel>
                     <StackPanel>
                         <TextBlock Text="Order" FontSize="12" Foreground="#64748B" Margin="0,0,0,4"/>
-                        <TextBox x:Name="OrderBox" Text="{Binding NewDisplayOrder}" Width="60" Padding="8,6"
+                        <TextBox Text="{Binding NewDisplayOrder}" Width="60" Padding="8,6"
                                  BorderBrush="#CBD5E1" BorderThickness="1"/>
                     </StackPanel>
                 </StackPanel>
-                <Button Grid.Column="1" Content="+ Add Menu" Command="{Binding AddMenuCommand}"
-                        Height="34" Padding="16,0" Background="#3B82F6" Foreground="White"
-                        BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"
-                        VerticalAlignment="Bottom"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Button Content="{Binding SaveMenuActionText}" Command="{Binding SaveMenuCommand}"
+                            Height="34" Padding="16,0" Background="#3B82F6" Foreground="White"
+                            BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"/>
+                    <Button Content="Cancel" Command="{Binding CancelEditMenuCommand}" Height="34" Padding="12,0" Margin="8,0,0,0" Background="#CBD5E1" Foreground="#0F172A" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"/>
+                </StackPanel>
             </Grid>
         </Border>
 
         <Border Grid.Row="2" Background="White" CornerRadius="8" Margin="0,15,0,0" Padding="0"
                 BorderBrush="#E2E8F0" BorderThickness="1">
-            <ListBox ItemsSource="{Binding Menus}" DisplayMemberPath="Title"
-                     BorderThickness="0" Margin="10"/>
+            <ListView ItemsSource="{Binding Menus}" BorderThickness="0" Margin="10">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Title" Width="220" DisplayMemberBinding="{Binding Title}"/>
+                        <GridViewColumn Header="URL" Width="320" DisplayMemberBinding="{Binding Url}"/>
+                        <GridViewColumn Header="Order" Width="80" DisplayMemberBinding="{Binding DisplayOrder}"/>
+                        <GridViewColumn Header="Actions" Width="170">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Edit" Command="{Binding DataContext.StartEditMenuCommand, RelativeSource={RelativeSource AncestorType=ListView}}" CommandParameter="{Binding}" Height="28" Padding="8,0" Margin="0,0,6,0" Background="#0EA5E9" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                        <Button Content="Delete" Command="{Binding DataContext.DeleteMenuCommand, RelativeSource={RelativeSource AncestorType=ListView}}" CommandParameter="{Binding}" Height="28" Padding="8,0" Background="#EF4444" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                    </GridView>
+                </ListView.View>
+            </ListView>
         </Border>
     </Grid>
 </UserControl>

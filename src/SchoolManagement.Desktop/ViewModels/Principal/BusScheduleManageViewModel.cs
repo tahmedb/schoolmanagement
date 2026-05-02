@@ -14,11 +14,20 @@ public partial class BusScheduleManageViewModel : BaseViewModel
     private readonly IDialogService _dialogService;
 
     [ObservableProperty] private ObservableCollection<BusSchedule> _schedules = new();
+    [ObservableProperty] private BusSchedule? _selectedSchedule;
+    [ObservableProperty] private bool _isEditingSchedule;
     [ObservableProperty] private string _newRouteName = string.Empty;
     [ObservableProperty] private string _newPickupTime = "08:00";
     [ObservableProperty] private string _newDropTime = "15:00";
     [ObservableProperty] private string _newDriverName = string.Empty;
     [ObservableProperty] private string _newDriverPhone = string.Empty;
+
+    public string SaveScheduleActionText => IsEditingSchedule ? "Update" : "+ Add";
+
+    partial void OnIsEditingScheduleChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveScheduleActionText));
+    }
 
     public BusScheduleManageViewModel(IPrincipalService principalService, ISessionService sessionService, IDialogService dialogService)
     {
@@ -37,29 +46,72 @@ public partial class BusScheduleManageViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task AddScheduleAsync()
+    private void StartEditSchedule(BusSchedule? schedule)
     {
-        if (string.IsNullOrWhiteSpace(NewRouteName))
+        if (schedule == null)
+            return;
+
+        SelectedSchedule = schedule;
+        NewRouteName = schedule.RouteName;
+        NewPickupTime = schedule.PickupTime.ToString(@"hh\:mm");
+        NewDropTime = schedule.DropTime.ToString(@"hh\:mm");
+        NewDriverName = schedule.DriverName ?? string.Empty;
+        NewDriverPhone = schedule.DriverPhone ?? string.Empty;
+        IsEditingSchedule = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditSchedule()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveScheduleAsync()
+    {
+        if (!ValidateRequired(NewRouteName, "Route name", _dialogService)
+            || !ValidatePhone(NewDriverPhone, "Driver phone", _dialogService)
+            || !TryParseTime(NewPickupTime, "Pickup time", _dialogService, out var pickup)
+            || !TryParseTime(NewDropTime, "Drop time", _dialogService, out var drop))
         {
-            _dialogService.ShowWarning("Route name is required.");
             return;
         }
-        var schedule = new BusSchedule
+
+        if (pickup >= drop)
         {
-            SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
-            RouteName = NewRouteName,
-            PickupTime = TimeSpan.TryParse(NewPickupTime, out var pickup) ? pickup : TimeSpan.Zero,
-            DropTime = TimeSpan.TryParse(NewDropTime, out var drop) ? drop : TimeSpan.Zero,
-            DriverName = NewDriverName,
-            DriverPhone = NewDriverPhone
-        };
-        await _principalService.CreateBusScheduleAsync(schedule);
+            _dialogService.ShowWarning("Pickup time must be earlier than drop time.");
+            return;
+        }
+
+        if (IsEditingSchedule && SelectedSchedule != null)
+        {
+            SelectedSchedule.RouteName = NewRouteName;
+            SelectedSchedule.PickupTime = pickup;
+            SelectedSchedule.DropTime = drop;
+            SelectedSchedule.DriverName = NewDriverName;
+            SelectedSchedule.DriverPhone = NewDriverPhone;
+
+            await _principalService.UpdateBusScheduleAsync(SelectedSchedule);
+            _dialogService.ShowInfo("Schedule updated.");
+        }
+        else
+        {
+            var schedule = new BusSchedule
+            {
+                SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
+                RouteName = NewRouteName,
+                PickupTime = pickup,
+                DropTime = drop,
+                DriverName = NewDriverName,
+                DriverPhone = NewDriverPhone
+            };
+
+            await _principalService.CreateBusScheduleAsync(schedule);
+            _dialogService.ShowInfo("Schedule added.");
+        }
+
         await LoadSchedulesAsync();
-        NewRouteName = string.Empty;
-        NewPickupTime = "08:00";
-        NewDropTime = "15:00";
-        NewDriverName = string.Empty;
-        NewDriverPhone = string.Empty;
+        ResetForm();
     }
 
     [RelayCommand]
@@ -69,6 +121,20 @@ public partial class BusScheduleManageViewModel : BaseViewModel
         {
             await _principalService.DeleteBusScheduleAsync(schedule.Id);
             await LoadSchedulesAsync();
+
+            if (SelectedSchedule?.Id == schedule.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedSchedule = null;
+        IsEditingSchedule = false;
+        NewRouteName = string.Empty;
+        NewPickupTime = "08:00";
+        NewDropTime = "15:00";
+        NewDriverName = string.Empty;
+        NewDriverPhone = string.Empty;
     }
 }

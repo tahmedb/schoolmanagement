@@ -334,6 +334,17 @@ public class SuperAdminService : ISuperAdminService
         }
     }
 
+    public async Task DeleteMessageAsync(int messageId)
+    {
+        var msg = await _context.Inboxes.FindAsync(messageId);
+        if (msg != null)
+        {
+            msg.IsDeleted = true;
+            msg.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
+    }
+
     public async Task<IEnumerable<Alert>> GetAlertsAsync(int? userId = null)
     {
         var query = _context.Alerts.AsQueryable();

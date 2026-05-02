@@ -17,6 +17,12 @@ public partial class DailyExpensesViewModel : BaseViewModel
     private ObservableCollection<DailyExpense> _expenses = new();
 
     [ObservableProperty]
+    private DailyExpense? _selectedExpense;
+
+    [ObservableProperty]
+    private bool _isEditingExpense;
+
+    [ObservableProperty]
     private string _newCategory = string.Empty;
 
     [ObservableProperty]
@@ -36,6 +42,13 @@ public partial class DailyExpensesViewModel : BaseViewModel
 
     [ObservableProperty]
     private decimal _totalAmount;
+
+    public string SaveExpenseActionText => IsEditingExpense ? "Update Expense" : "+ Add Expense";
+
+    partial void OnIsEditingExpenseChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveExpenseActionText));
+    }
 
     public DailyExpensesViewModel(IAccountsService accountsService, IDialogService dialogService, ISessionService sessionService)
     {
@@ -57,29 +70,68 @@ public partial class DailyExpensesViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task AddExpenseAsync()
+    private void StartEditExpense(DailyExpense? expense)
     {
-        if (string.IsNullOrWhiteSpace(NewCategory) || string.IsNullOrWhiteSpace(NewDescription) || NewAmount <= 0)
+        if (expense == null)
+            return;
+
+        SelectedExpense = expense;
+        NewCategory = expense.ExpenseCategory;
+        NewDescription = expense.Description;
+        NewAmount = expense.Amount;
+        NewExpenseDate = expense.ExpenseDate;
+        IsEditingExpense = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditExpense()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveExpenseAsync()
+    {
+        if (!ValidateRequired(NewCategory, "Category", _dialogService)
+            || !ValidateRequired(NewDescription, "Description", _dialogService))
         {
-            _dialogService.ShowWarning("Category, description, and amount are required.");
             return;
         }
 
-        var expense = new DailyExpense
+        if (NewAmount <= 0)
         {
-            SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
-            ExpenseCategory = NewCategory,
-            Description = NewDescription,
-            Amount = NewAmount,
-            ExpenseDate = NewExpenseDate,
-            EnteredByUserId = _sessionService.CurrentUser?.Id ?? 0
-        };
+            _dialogService.ShowWarning("Amount must be greater than zero.");
+            return;
+        }
 
-        await _accountsService.CreateDailyExpenseAsync(expense);
+        if (IsEditingExpense && SelectedExpense != null)
+        {
+            SelectedExpense.ExpenseCategory = NewCategory;
+            SelectedExpense.Description = NewDescription;
+            SelectedExpense.Amount = NewAmount;
+            SelectedExpense.ExpenseDate = NewExpenseDate;
+
+            await _accountsService.UpdateDailyExpenseAsync(SelectedExpense);
+            _dialogService.ShowInfo("Expense updated.");
+        }
+        else
+        {
+            var expense = new DailyExpense
+            {
+                SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
+                ExpenseCategory = NewCategory,
+                Description = NewDescription,
+                Amount = NewAmount,
+                ExpenseDate = NewExpenseDate,
+                EnteredByUserId = _sessionService.CurrentUser?.Id ?? 0
+            };
+
+            await _accountsService.CreateDailyExpenseAsync(expense);
+            _dialogService.ShowInfo("Expense added.");
+        }
+
         await LoadExpensesAsync();
-        NewCategory = string.Empty;
-        NewDescription = string.Empty;
-        NewAmount = 0;
+        ResetForm();
     }
 
     [RelayCommand]
@@ -89,6 +141,19 @@ public partial class DailyExpensesViewModel : BaseViewModel
         {
             await _accountsService.DeleteDailyExpenseAsync(expense.Id);
             await LoadExpensesAsync();
+
+            if (SelectedExpense?.Id == expense.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedExpense = null;
+        IsEditingExpense = false;
+        NewCategory = string.Empty;
+        NewDescription = string.Empty;
+        NewAmount = 0;
+        NewExpenseDate = DateTime.Today;
     }
 }

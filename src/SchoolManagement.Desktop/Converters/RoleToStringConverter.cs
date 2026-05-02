@@ -18,6 +18,7 @@ public class RoleToStringConverter : IValueConverter
                 Role.Teacher => "Teacher",
                 Role.Parent => "Parent",
                 Role.Student => "Student",
+                Role.Accounts => "Accounts",
                 _ => role.ToString()
             };
         }
@@ -36,6 +37,7 @@ public class RoleToStringConverter : IValueConverter
                 "Teacher" => Role.Teacher,
                 "Parent" => Role.Parent,
                 "Student" => Role.Student,
+                "Accounts" => Role.Accounts,
                 _ => Enum.TryParse<Role>(str, out var r) ? r : Role.Admin
             };
         }

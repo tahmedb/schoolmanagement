@@ -36,6 +36,7 @@ public interface IAdminService
     Task DeleteNewsAsync(int id);
 
     Task<IEnumerable<Student>> GetStudentsBySchoolAsync(int schoolId);
+    Task<Student> CreateStudentAsync(Student student);
     Task<IEnumerable<Teacher>> GetTeachersBySchoolAsync(int schoolId);
     Task<IEnumerable<Parent>> GetParentsBySchoolAsync(int schoolId);
 
@@ -44,6 +45,7 @@ public interface IAdminService
 
     Task<IEnumerable<Configuration>> GetConfigurationsAsync(int schoolId);
     Task<Configuration> CreateConfigurationAsync(Configuration config);
+    Task<Configuration> UpdateConfigurationAsync(Configuration config);
     Task DeleteConfigurationAsync(int id);
 
     Task<IEnumerable<UserLog>> GetUserLogsAsync(int schoolId);
@@ -58,13 +60,16 @@ public interface IAdminService
 
     Task<IEnumerable<BusSchedule>> GetBusSchedulesAsync(int schoolId);
     Task<BusSchedule> CreateBusScheduleAsync(BusSchedule schedule);
+    Task<BusSchedule> UpdateBusScheduleAsync(BusSchedule schedule);
     Task DeleteBusScheduleAsync(int id);
 
     Task<IEnumerable<Holiday>> GetHolidaysAsync(int schoolId);
     Task<Holiday> CreateHolidayAsync(Holiday holiday);
+    Task<Holiday> UpdateHolidayAsync(Holiday holiday);
     Task DeleteHolidayAsync(int id);
 
     Task<IEnumerable<Promotion>> GetPromotionsAsync(int schoolId);
     Task<Promotion> CreatePromotionAsync(Promotion promotion);
+    Task<Promotion> UpdatePromotionAsync(Promotion promotion);
     Task DeletePromotionAsync(int id);
 }

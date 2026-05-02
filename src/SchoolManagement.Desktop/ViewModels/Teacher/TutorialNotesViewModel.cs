@@ -20,8 +20,17 @@ public partial class TutorialNotesViewModel : BaseViewModel
     [ObservableProperty] private ObservableCollection<Subject> _subjects = new();
     [ObservableProperty] private Class? _selectedClass;
     [ObservableProperty] private Subject? _selectedSubject;
+    [ObservableProperty] private TutorialNote? _selectedNote;
+    [ObservableProperty] private bool _isEditingNote;
     [ObservableProperty] private string _newTitle = string.Empty;
     [ObservableProperty] private string _newContent = string.Empty;
+
+    public string SaveNoteActionText => IsEditingNote ? "Update Note" : "+ Add Note";
+
+    partial void OnIsEditingNoteChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveNoteActionText));
+    }
 
     public TutorialNotesViewModel(ITeacherService teacherService, ISessionService sessionService, IDialogService dialogService, IAdminService adminService)
     {
@@ -50,25 +59,61 @@ public partial class TutorialNotesViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task AddNoteAsync()
+    private void StartEditNote(TutorialNote? note)
     {
-        if (string.IsNullOrWhiteSpace(NewTitle))
+        if (note == null)
+            return;
+
+        SelectedNote = note;
+        NewTitle = note.Title;
+        NewContent = note.Content ?? string.Empty;
+        SelectedClass = Classes.FirstOrDefault(c => c.Id == note.ClassId);
+        SelectedSubject = Subjects.FirstOrDefault(s => s.Id == note.SubjectId);
+        IsEditingNote = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditNote()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveNoteAsync()
+    {
+        if (!ValidateRequired(NewTitle, "Title", _dialogService)
+            || !ValidateRequired(NewContent, "Content", _dialogService))
         {
-            _dialogService.ShowWarning("Title is required.");
             return;
         }
-        var note = new TutorialNote
+
+        if (IsEditingNote && SelectedNote != null)
         {
-            Title = NewTitle,
-            Content = NewContent,
-            ClassId = SelectedClass?.Id,
-            SubjectId = SelectedSubject?.Id,
-            PostedByUserId = _sessionService.CurrentUser?.Id ?? 0
-        };
-        await _teacherService.CreateTutorialNoteAsync(note);
+            SelectedNote.Title = NewTitle;
+            SelectedNote.Content = NewContent;
+            SelectedNote.ClassId = SelectedClass?.Id;
+            SelectedNote.SubjectId = SelectedSubject?.Id;
+
+            await _teacherService.UpdateTutorialNoteAsync(SelectedNote);
+            _dialogService.ShowInfo("Tutorial note updated.");
+        }
+        else
+        {
+            var note = new TutorialNote
+            {
+                Title = NewTitle,
+                Content = NewContent,
+                ClassId = SelectedClass?.Id,
+                SubjectId = SelectedSubject?.Id,
+                PostedByUserId = _sessionService.CurrentUser?.Id ?? 0
+            };
+
+            await _teacherService.CreateTutorialNoteAsync(note);
+            _dialogService.ShowInfo("Tutorial note added.");
+        }
+
         await LoadNotesAsync();
-        NewTitle = string.Empty;
-        NewContent = string.Empty;
+        ResetForm();
     }
 
     [RelayCommand]
@@ -78,6 +123,17 @@ public partial class TutorialNotesViewModel : BaseViewModel
         {
             await _teacherService.DeleteTutorialNoteAsync(note.Id);
             await LoadNotesAsync();
+
+            if (SelectedNote?.Id == note.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedNote = null;
+        IsEditingNote = false;
+        NewTitle = string.Empty;
+        NewContent = string.Empty;
     }
 }

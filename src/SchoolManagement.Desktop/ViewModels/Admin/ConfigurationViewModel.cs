@@ -14,9 +14,18 @@ public partial class ConfigurationViewModel : BaseViewModel
     private readonly IDialogService _dialogService;
 
     [ObservableProperty] private ObservableCollection<Configuration> _configurations = new();
+    [ObservableProperty] private Configuration? _selectedConfiguration;
+    [ObservableProperty] private bool _isEditingConfiguration;
     [ObservableProperty] private string _newKey = string.Empty;
     [ObservableProperty] private string _newValue = string.Empty;
     [ObservableProperty] private string _newDescription = string.Empty;
+
+    public string SaveConfigurationActionText => IsEditingConfiguration ? "Update" : "+ Add";
+
+    partial void OnIsEditingConfigurationChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveConfigurationActionText));
+    }
 
     public ConfigurationViewModel(IAdminService adminService, ISessionService sessionService, IDialogService dialogService)
     {
@@ -35,25 +44,58 @@ public partial class ConfigurationViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task AddConfigurationAsync()
+    private void StartEditConfiguration(Configuration? config)
     {
-        if (string.IsNullOrWhiteSpace(NewKey) || string.IsNullOrWhiteSpace(NewValue))
+        if (config == null)
+            return;
+
+        SelectedConfiguration = config;
+        NewKey = config.ConfigKey;
+        NewValue = config.ConfigValue;
+        NewDescription = config.Description ?? string.Empty;
+        IsEditingConfiguration = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditConfiguration()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveConfigurationAsync()
+    {
+        if (!ValidateRequired(NewKey, "Key", _dialogService)
+            || !ValidateRequired(NewValue, "Value", _dialogService))
         {
-            _dialogService.ShowWarning("Key and Value are required.");
             return;
         }
-        var config = new Configuration
+
+        if (IsEditingConfiguration && SelectedConfiguration != null)
         {
-            SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
-            ConfigKey = NewKey,
-            ConfigValue = NewValue,
-            Description = NewDescription
-        };
-        await _adminService.CreateConfigurationAsync(config);
+            SelectedConfiguration.ConfigKey = NewKey;
+            SelectedConfiguration.ConfigValue = NewValue;
+            SelectedConfiguration.Description = NewDescription;
+
+            await _adminService.UpdateConfigurationAsync(SelectedConfiguration);
+            _dialogService.ShowInfo("Configuration updated.");
+        }
+        else
+        {
+            var config = new Configuration
+            {
+                SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
+                ConfigKey = NewKey,
+                ConfigValue = NewValue,
+                Description = NewDescription
+            };
+
+            await _adminService.CreateConfigurationAsync(config);
+            _dialogService.ShowInfo("Configuration added.");
+        }
+
         await LoadConfigurationsAsync();
-        NewKey = string.Empty;
-        NewValue = string.Empty;
-        NewDescription = string.Empty;
+        ResetForm();
     }
 
     [RelayCommand]
@@ -63,6 +105,18 @@ public partial class ConfigurationViewModel : BaseViewModel
         {
             await _adminService.DeleteConfigurationAsync(config.Id);
             await LoadConfigurationsAsync();
+
+            if (SelectedConfiguration?.Id == config.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedConfiguration = null;
+        IsEditingConfiguration = false;
+        NewKey = string.Empty;
+        NewValue = string.Empty;
+        NewDescription = string.Empty;
     }
 }

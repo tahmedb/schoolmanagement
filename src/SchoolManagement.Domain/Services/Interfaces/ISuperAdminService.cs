@@ -52,6 +52,7 @@ public interface ISuperAdminService
     Task<IEnumerable<Inbox>> GetInboxAsync(int userId);
     Task<IEnumerable<Inbox>> GetSentMessagesAsync(int userId);
     Task MarkMessageAsReadAsync(int messageId);
+    Task DeleteMessageAsync(int messageId);
 
     Task<IEnumerable<Alert>> GetAlertsAsync(int? userId = null);
     Task<Alert> CreateAlertAsync(Alert alert);

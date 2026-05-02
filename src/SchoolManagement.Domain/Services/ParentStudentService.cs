@@ -18,6 +18,25 @@ public class ParentStudentService : IParentStudentService
         _context = context;
     }
 
+    public async Task<Student?> GetStudentByUserIdAsync(int userId)
+    {
+        return await _context.Students
+            .Include(s => s.User)
+            .Include(s => s.Class)
+            .FirstOrDefaultAsync(s => s.UserId == userId && !s.IsDeleted);
+    }
+
+    public async Task<IEnumerable<Student>> GetStudentsByParentUserIdAsync(int parentUserId)
+    {
+        return await _context.Students
+            .Include(s => s.User)
+            .Include(s => s.Class)
+            .Include(s => s.Parent)
+            .Where(s => s.Parent != null && s.Parent.UserId == parentUserId && !s.IsDeleted)
+            .OrderBy(s => s.User.FullName)
+            .ToListAsync();
+    }
+
     public async Task<IEnumerable<ExamSchedule>> GetExamSchedulesAsync(int schoolId, int? classId = null)
     {
         var query = _context.ExamSchedules
@@ -58,7 +77,7 @@ public class ParentStudentService : IParentStudentService
     public async Task<IEnumerable<BusSchedule>> GetBusSchedulesAsync(int schoolId)
     {
         return await _context.BusSchedules
-            .Where(b => b.SchoolId == schoolId)
+            .Where(b => b.SchoolId == schoolId && !b.IsDeleted)
             .OrderBy(b => b.RouteName)
             .ToListAsync();
     }
@@ -66,7 +85,7 @@ public class ParentStudentService : IParentStudentService
     public async Task<IEnumerable<Attendance>> GetAttendanceAsync(int studentId)
     {
         return await _context.Attendances
-            .Where(a => a.StudentId == studentId)
+            .Where(a => a.StudentId == studentId && !a.IsDeleted)
             .OrderByDescending(a => a.Date)
             .ToListAsync();
     }

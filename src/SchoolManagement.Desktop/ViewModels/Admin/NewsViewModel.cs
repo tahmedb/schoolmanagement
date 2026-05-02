@@ -17,10 +17,23 @@ public partial class NewsViewModel : BaseViewModel
     private ObservableCollection<News> _newsList = new();
 
     [ObservableProperty]
+    private News? _selectedNews;
+
+    [ObservableProperty]
+    private bool _isEditingNews;
+
+    [ObservableProperty]
     private string _newTitle = string.Empty;
 
     [ObservableProperty]
     private string _newContent = string.Empty;
+
+    public string SaveNewsActionText => IsEditingNews ? "Update News" : "+ Publish News";
+
+    partial void OnIsEditingNewsChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveNewsActionText));
+    }
 
     public NewsViewModel(IAdminService adminService, IDialogService dialogService, ISessionService sessionService)
     {
@@ -41,27 +54,57 @@ public partial class NewsViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task AddNewsAsync()
+    private void StartEditNews(News? news)
     {
-        if (string.IsNullOrWhiteSpace(NewTitle) || string.IsNullOrWhiteSpace(NewContent))
+        if (news == null)
+            return;
+
+        SelectedNews = news;
+        NewTitle = news.Title;
+        NewContent = news.Content ?? string.Empty;
+        IsEditingNews = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditNews()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveNewsAsync()
+    {
+        if (!ValidateRequired(NewTitle, "Title", _dialogService)
+            || !ValidateRequired(NewContent, "Content", _dialogService))
         {
-            _dialogService.ShowWarning("Title and content are required.");
             return;
         }
 
-        var news = new News
+        if (IsEditingNews && SelectedNews != null)
         {
-            Title = NewTitle,
-            Content = NewContent,
-            SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
-            CreatedByUserId = _sessionService.CurrentUser?.Id ?? 0,
-            IsPublished = true
-        };
+            SelectedNews.Title = NewTitle;
+            SelectedNews.Content = NewContent;
 
-        await _adminService.CreateNewsAsync(news);
+            await _adminService.UpdateNewsAsync(SelectedNews);
+            _dialogService.ShowInfo("News updated.");
+        }
+        else
+        {
+            var news = new News
+            {
+                Title = NewTitle,
+                Content = NewContent,
+                SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
+                CreatedByUserId = _sessionService.CurrentUser?.Id ?? 0,
+                IsPublished = true
+            };
+
+            await _adminService.CreateNewsAsync(news);
+            _dialogService.ShowInfo("News published.");
+        }
+
         await LoadNewsAsync();
-        NewTitle = string.Empty;
-        NewContent = string.Empty;
+        ResetForm();
     }
 
     [RelayCommand]
@@ -71,6 +114,17 @@ public partial class NewsViewModel : BaseViewModel
         {
             await _adminService.DeleteNewsAsync(news.Id);
             await LoadNewsAsync();
+
+            if (SelectedNews?.Id == news.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedNews = null;
+        IsEditingNews = false;
+        NewTitle = string.Empty;
+        NewContent = string.Empty;
     }
 }

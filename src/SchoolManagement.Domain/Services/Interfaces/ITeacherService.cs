@@ -14,14 +14,17 @@ public interface ITeacherService
 
     Task<IEnumerable<Assignment>> GetAssignmentsAsync(int classId, int? subjectId = null);
     Task<Assignment> CreateAssignmentAsync(Assignment assignment);
+    Task<Assignment> UpdateAssignmentAsync(Assignment assignment);
     Task DeleteAssignmentAsync(int id);
 
     Task<IEnumerable<Homework>> GetHomeworkAsync(int classId, int? subjectId = null);
     Task<Homework> CreateHomeworkAsync(Homework homework);
+    Task<Homework> UpdateHomeworkAsync(Homework homework);
     Task DeleteHomeworkAsync(int id);
 
     Task<IEnumerable<StudyMaterial>> GetStudyMaterialsAsync(int? classId = null, int? subjectId = null);
     Task<StudyMaterial> CreateStudyMaterialAsync(StudyMaterial material);
+    Task<StudyMaterial> UpdateStudyMaterialAsync(StudyMaterial material);
     Task DeleteStudyMaterialAsync(int id);
 
     Task<IEnumerable<Book>> GetBooksAsync(int schoolId);
@@ -39,10 +42,12 @@ public interface ITeacherService
 
     Task<IEnumerable<SchoolDressKit>> GetSchoolDressKitsAsync(int schoolId);
     Task<SchoolDressKit> CreateSchoolDressKitAsync(SchoolDressKit kit);
+    Task<SchoolDressKit> UpdateSchoolDressKitAsync(SchoolDressKit kit);
     Task DeleteSchoolDressKitAsync(int id);
 
     Task<IEnumerable<TutorialNote>> GetTutorialNotesAsync(int? classId = null, int? subjectId = null);
     Task<TutorialNote> CreateTutorialNoteAsync(TutorialNote note);
+    Task<TutorialNote> UpdateTutorialNoteAsync(TutorialNote note);
     Task DeleteTutorialNoteAsync(int id);
 
     Task<IEnumerable<Event>> GetEventsAsync(int schoolId);

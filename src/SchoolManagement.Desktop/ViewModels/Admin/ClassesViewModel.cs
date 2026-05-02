@@ -17,10 +17,23 @@ public partial class ClassesViewModel : BaseViewModel
     private ObservableCollection<Class> _classes = new();
 
     [ObservableProperty]
+    private Class? _selectedClass;
+
+    [ObservableProperty]
+    private bool _isEditingClass;
+
+    [ObservableProperty]
     private string _newClassName = string.Empty;
 
     [ObservableProperty]
     private string _newSection = string.Empty;
+
+    public string SaveClassActionText => IsEditingClass ? "Update Class" : "+ Add Class";
+
+    partial void OnIsEditingClassChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SaveClassActionText));
+    }
 
     public ClassesViewModel(IAdminService adminService, IDialogService dialogService, ISessionService sessionService)
     {
@@ -41,26 +54,52 @@ public partial class ClassesViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task AddClassAsync()
+    private void StartEditClass(Class? cls)
     {
-        if (string.IsNullOrWhiteSpace(NewClassName))
-        {
-            _dialogService.ShowWarning("Class name is required.");
+        if (cls == null)
             return;
+
+        SelectedClass = cls;
+        NewClassName = cls.ClassName;
+        NewSection = cls.Section ?? string.Empty;
+        IsEditingClass = true;
+    }
+
+    [RelayCommand]
+    private void CancelEditClass()
+    {
+        ResetForm();
+    }
+
+    [RelayCommand]
+    private async Task SaveClassAsync()
+    {
+        if (!ValidateRequired(NewClassName, "Class name", _dialogService))
+            return;
+
+        if (IsEditingClass && SelectedClass != null)
+        {
+            SelectedClass.ClassName = NewClassName;
+            SelectedClass.Section = NewSection;
+            await _adminService.UpdateClassAsync(SelectedClass);
+            _dialogService.ShowInfo("Class updated.");
+        }
+        else
+        {
+            var cls = new Class
+            {
+                ClassName = NewClassName,
+                Section = NewSection,
+                SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
+                IsActive = true
+            };
+
+            await _adminService.CreateClassAsync(cls);
+            _dialogService.ShowInfo("Class added.");
         }
 
-        var cls = new Class
-        {
-            ClassName = NewClassName,
-            Section = NewSection,
-            SchoolId = _sessionService.CurrentUser?.SchoolId ?? 0,
-            IsActive = true
-        };
-
-        await _adminService.CreateClassAsync(cls);
         await LoadClassesAsync();
-        NewClassName = string.Empty;
-        NewSection = string.Empty;
+        ResetForm();
     }
 
     [RelayCommand]
@@ -70,6 +109,17 @@ public partial class ClassesViewModel : BaseViewModel
         {
             await _adminService.DeleteClassAsync(cls.Id);
             await LoadClassesAsync();
+
+            if (SelectedClass?.Id == cls.Id)
+                ResetForm();
         }
+    }
+
+    private void ResetForm()
+    {
+        SelectedClass = null;
+        IsEditingClass = false;
+        NewClassName = string.Empty;
+        NewSection = string.Empty;
     }
 }
