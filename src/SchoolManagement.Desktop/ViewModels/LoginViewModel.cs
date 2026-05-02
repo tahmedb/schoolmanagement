@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using SchoolManagement.Desktop.Services;
+using SchoolManagement.Desktop.Views;
 using SchoolManagement.Domain.Services.Interfaces;
 
 namespace SchoolManagement.Desktop.ViewModels;

@@ -41,6 +41,7 @@ public partial class MainViewModel : BaseViewModel
 
         _navigationService.NavigationChanged += view => CurrentView = view;
         LoadMenu();
+        LoadDashboardView();
     }
 
     private void LoadMenu()
@@ -153,11 +154,18 @@ public partial class MainViewModel : BaseViewModel
             _sessionService.Logout();
             var loginWindow = App.ServiceProvider.GetRequiredService<Views.LoginWindow>();
             loginWindow.Show();
-            var currentWindow = System.Windows.Application.Current.MainWindow;
-            if (currentWindow != null)
+            Close();
+        }
+    }
+
+    private void Close()
+    {
+        foreach (System.Windows.Window window in System.Windows.Application.Current.Windows)
+        {
+            if (window is Views.MainWindow)
             {
-                System.Windows.Application.Current.MainWindow = null;
-                currentWindow.Close();
+                window.Close();
+                break;
             }
         }
     }
