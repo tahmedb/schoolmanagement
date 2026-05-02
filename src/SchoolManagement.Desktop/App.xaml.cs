@@ -4,7 +4,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SchoolManagement.Desktop.Services;
 using SchoolManagement.Desktop.ViewModels;
-using SchoolManagement.Desktop.ViewModels;
 using SchoolManagement.Desktop.Views;
 using SchoolManagement.Desktop.Views.Admin;
 using SchoolManagement.Desktop.Views.ParentStudent;

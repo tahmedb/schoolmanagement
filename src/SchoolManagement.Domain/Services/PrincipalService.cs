@@ -326,7 +326,7 @@ public class PrincipalService : IPrincipalService
         return await _context.Students
             .Include(s => s.User)
             .Include(s => s.Class)
-            .Include(s => s.Parent).ThenInclude(p => p.User)
+            .Include(s => s.Parent!).ThenInclude(p => p.User)
             .Where(s => s.SchoolId == schoolId && !s.IsDeleted)
             .OrderBy(s => s.User.FullName)
             .ToListAsync();

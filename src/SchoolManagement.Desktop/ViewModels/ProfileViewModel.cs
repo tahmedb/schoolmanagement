@@ -35,8 +35,8 @@ public partial class ProfileViewModel : BaseViewModel
         if (user == null) return;
         FullName = user.FullName;
         Email = user.Email;
-        Phone = user.Phone;
-        Address = user.Address;
+        Phone = user.Phone ?? string.Empty;
+        Address = user.Address ?? string.Empty;
         Username = user.Username;
     }
 

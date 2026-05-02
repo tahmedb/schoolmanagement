@@ -3,9 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d">
+             mc:Ignorable="d"
+             Loaded="LoginView_Loaded">
     <Grid Background="#F0F4F8">
-        <Border Width="400" Height="350" Background="White" CornerRadius="12"
+        <Border Width="400" Height="380" Background="White" CornerRadius="12"
                 HorizontalAlignment="Center" VerticalAlignment="Center"
                 BorderBrush="#0078D4" BorderThickness="1">
             <Border.Effect>
@@ -19,15 +20,17 @@
 
                 <TextBlock Text="Username" Margin="0,0,0,4" Foreground="#333"/>
                 <TextBox x:Name="UsernameBox" Padding="8" Margin="0,0,0,12" FontSize="14"
-                         TextChanged="UsernameBox_TextChanged"/>
+                         TextChanged="UsernameBox_TextChanged"
+                         KeyDown="UsernameBox_KeyDown"/>
 
                 <TextBlock Text="Password" Margin="0,0,0,4" Foreground="#333"/>
-                <PasswordBox x:Name="PasswordBox" Padding="8" Margin="0,0,0,16" FontSize="14"/>
+                <PasswordBox x:Name="PasswordBox" Padding="8" Margin="0,0,0,16" FontSize="14"
+                             KeyDown="PasswordBox_KeyDown"/>
 
-                <TextBlock x:Name="ErrorText" Foreground="#D32F2F" Margin="0,0,0,8"/>
+                <TextBlock x:Name="ErrorText" Foreground="#D32F2F" Margin="0,0,0,8" TextWrapping="Wrap"/>
 
                 <Button x:Name="SignInButton" Content="Sign In"
-                        Click="SignInButton_Click"
+                        Click="SignInButton_Click" IsDefault="True"
                         Height="40" Background="#0078D4" Foreground="White"
                         FontSize="14" FontWeight="Bold" BorderThickness="0"
                         Cursor="Hand"/>

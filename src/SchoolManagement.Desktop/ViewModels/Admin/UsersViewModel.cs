@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SchoolManagement.Desktop.Services;
+using SchoolManagement.Domain.Entities.Admin;
 using SchoolManagement.Domain.Entities.Common;
 using SchoolManagement.Domain.Services.Interfaces;
 
@@ -15,6 +16,9 @@ public partial class UsersViewModel : BaseViewModel
 
     [ObservableProperty]
     private ObservableCollection<User> _users = new();
+
+    [ObservableProperty]
+    private ObservableCollection<Class> _classes = new();
 
     [ObservableProperty]
     private string _newUsername = string.Empty;
@@ -34,12 +38,26 @@ public partial class UsersViewModel : BaseViewModel
     [ObservableProperty]
     private string _searchText = string.Empty;
 
+    [ObservableProperty]
+    private Class? _newStudentClass;
+
+    [ObservableProperty]
+    private string _newStudentRollNumber = string.Empty;
+
+    public bool IsStudentRole => NewRole == "Student";
+
+    partial void OnNewRoleChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsStudentRole));
+    }
+
     public UsersViewModel(IAdminService adminService, IDialogService dialogService, ISessionService sessionService)
     {
         _adminService = adminService;
         _dialogService = dialogService;
         _sessionService = sessionService;
         _ = LoadUsersAsync();
+        _ = LoadClassesAsync();
     }
 
     [RelayCommand]
@@ -47,9 +65,34 @@ public partial class UsersViewModel : BaseViewModel
     {
         var schoolId = _sessionService.CurrentUser?.SchoolId ?? 0;
         SetBusy(true, "Loading users...");
-        var items = await _adminService.GetUsersBySchoolAsync(schoolId);
-        Users = new ObservableCollection<User>(items);
-        SetBusy(false);
+        try
+        {
+            var items = await _adminService.GetUsersBySchoolAsync(schoolId);
+            Users = new ObservableCollection<User>(items);
+        }
+        catch (Exception ex)
+        {
+            _dialogService.ShowError($"Failed to load users: {ex.Message}");
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    [RelayCommand]
+    private async Task LoadClassesAsync()
+    {
+        var schoolId = _sessionService.CurrentUser?.SchoolId ?? 0;
+        try
+        {
+            var items = await _adminService.GetClassesAsync(schoolId);
+            Classes = new ObservableCollection<Class>(items);
+        }
+        catch (Exception ex)
+        {
+            _dialogService.ShowError($"Failed to load classes: {ex.Message}");
+        }
     }
 
     [RelayCommand]
@@ -61,23 +104,49 @@ public partial class UsersViewModel : BaseViewModel
             return;
         }
 
-        var user = new User
+        SetBusy(true, "Creating user...");
+        try
         {
-            Username = NewUsername,
-            FullName = NewFullName,
-            Email = NewEmail,
-            SchoolId = _sessionService.CurrentUser?.SchoolId,
-            Role = Enum.Parse<Domain.Enums.Role>(NewRole),
-            IsActive = true
-        };
+            var schoolId = _sessionService.CurrentUser?.SchoolId;
 
-        await _adminService.CreateUserAsync(user, NewPassword);
-        _dialogService.ShowInfo("User created successfully.");
-        await LoadUsersAsync();
-        NewUsername = string.Empty;
-        NewFullName = string.Empty;
-        NewEmail = string.Empty;
-        NewPassword = string.Empty;
+            var user = new User
+            {
+                Username = NewUsername,
+                FullName = NewFullName,
+                Email = NewEmail,
+                SchoolId = schoolId,
+                Role = Enum.Parse<Domain.Enums.Role>(NewRole),
+                IsActive = true
+            };
+
+            await _adminService.CreateUserAsync(user, NewPassword);
+
+            if (NewRole == "Student" && schoolId.HasValue)
+            {
+                var student = new Student
+                {
+                    UserId = user.Id,
+                    SchoolId = schoolId.Value,
+                    ClassId = NewStudentClass?.Id,
+                    RollNumber = string.IsNullOrWhiteSpace(NewStudentRollNumber) ? null : NewStudentRollNumber,
+                    AdmissionDate = DateTime.UtcNow,
+                    IsActive = true
+                };
+                await _adminService.CreateStudentAsync(student);
+            }
+
+            _dialogService.ShowInfo("User created successfully.");
+            await LoadUsersAsync();
+            ResetForm();
+        }
+        catch (Exception ex)
+        {
+            _dialogService.ShowError($"Failed to create user: {ex.Message}");
+        }
+        finally
+        {
+            SetBusy(false);
+        }
     }
 
     [RelayCommand]
@@ -86,8 +155,25 @@ public partial class UsersViewModel : BaseViewModel
         var action = user.IsActive ? "deactivate" : "activate";
         if (_dialogService.ShowConfirm($"{action} user '{user.FullName}'?"))
         {
-            await _adminService.ToggleUserActiveAsync(user.Id);
-            await LoadUsersAsync();
+            try
+            {
+                await _adminService.ToggleUserActiveAsync(user.Id);
+                await LoadUsersAsync();
+            }
+            catch (Exception ex)
+            {
+                _dialogService.ShowError($"Failed to {action} user: {ex.Message}");
+            }
         }
+    }
+
+    private void ResetForm()
+    {
+        NewUsername = string.Empty;
+        NewFullName = string.Empty;
+        NewEmail = string.Empty;
+        NewPassword = string.Empty;
+        NewStudentRollNumber = string.Empty;
+        NewStudentClass = null;
     }
 }

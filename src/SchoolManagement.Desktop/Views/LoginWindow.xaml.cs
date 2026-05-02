@@ -10,6 +10,11 @@ public partial class LoginWindow : Window
     {
         InitializeComponent();
         DataContext = viewModel;
+        KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape)
+                Application.Current.Shutdown();
+        };
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e)

@@ -3,7 +3,6 @@ using SchoolManagement.Domain.Entities.Common;
 using SchoolManagement.Domain.Entities.SuperAdmin;
 using SchoolManagement.Domain.Entities.Principal;
 using SchoolManagement.Domain.Entities.Teacher;
-using SchoolManagement.Domain.Entities.Admin;
 
 namespace SchoolManagement.Domain.Services.Interfaces;
 
