@@ -25,6 +25,7 @@ public partial class SiteLinksViewModel : BaseViewModel
     {
         _superAdminService = superAdminService;
         _dialogService = dialogService;
+        _ = LoadLinksAsync();
     }
 
     [RelayCommand]

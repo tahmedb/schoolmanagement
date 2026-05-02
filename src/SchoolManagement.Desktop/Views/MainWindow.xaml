@@ -7,54 +7,106 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance vm:MainViewModel}"
         Title="School Management System" Height="800" Width="1200"
-        WindowStartupLocation="CenterScreen" WindowState="Maximized">
+        WindowStartupLocation="CenterScreen" WindowState="Maximized"
+        Background="#F1F5F9">
+    <Window.Resources>
+        <Style x:Key="SidebarButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="24,0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}"
+                                BorderThickness="0" CornerRadius="0">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#334155"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#1E293B"/>
+                                <Setter Property="Foreground" Value="#3B82F6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="LogoutButtonStyle" TargetType="Button" BasedOn="{StaticResource SidebarButtonStyle}">
+            <Setter Property="Foreground" Value="#EF4444"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="#FCA5A5"/>
+                    <Setter Property="Background" Value="#334155"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="260"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Sidebar -->
-        <Border Grid.Column="0" Background="#1E293B">
+        <Border Grid.Column="0" Background="#0F172A">
             <Grid>
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- User Info -->
-                <Border Grid.Row="0" Background="#0F172A" Padding="15">
+                <Border Grid.Row="0" Background="#0B1120" Padding="20" BorderThickness="0,0,0,1" BorderBrush="#1E293B">
                     <StackPanel>
-                        <TextBlock Text="{Binding UserFullName}" FontSize="16" FontWeight="Bold"
-                                   Foreground="White" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding UserRole}" FontSize="12" Foreground="#94A3B8"/>
+                        <TextBlock Text="School Management" FontSize="16" FontWeight="Bold"
+                                   Foreground="White"/>
+                        <TextBlock Text="{Binding UserRole}" FontSize="11" Foreground="#3B82F6"
+                                   Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>
 
-                <!-- Menu Items -->
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding MenuItems}" Margin="0,10,0,0">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Button Content="{Binding Title}"
-                                        Command="{Binding Command}"
-                                        Style="{StaticResource SidebarButtonStyle}"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                <Border Grid.Row="1" Background="#0B1120" Padding="16,12" BorderThickness="0,0,0,1" BorderBrush="#1E293B">
+                    <StackPanel>
+                        <TextBlock Text="{Binding UserFullName}" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="#E2E8F0"/>
+                        <TextBlock Text="Logged in" FontSize="10" Foreground="#64748B" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Hidden">
+                    <StackPanel Margin="0,8,0,0">
+                        <ItemsControl ItemsSource="{Binding MenuItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding Title}"
+                                            Command="{Binding Command}"
+                                            Style="{StaticResource SidebarButtonStyle}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                 </ScrollViewer>
 
-                <!-- Logout -->
-                <Border Grid.Row="2" Background="#0F172A" Padding="15">
+                <Border Grid.Row="3" Background="#0B1120" Padding="16,12" BorderThickness="0,1,0,0" BorderBrush="#1E293B">
                     <Button Content="Logout" Command="{Binding LogoutCommand}"
-                            Style="{StaticResource SidebarButtonStyle}"
-                            Foreground="#EF4444"/>
+                            Style="{StaticResource LogoutButtonStyle}"/>
                 </Border>
             </Grid>
         </Border>
 
-        <!-- Content Area -->
         <Border Grid.Column="1" Background="#F1F5F9">
             <ContentControl Content="{Binding CurrentView}"/>
         </Border>

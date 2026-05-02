@@ -1,8 +1,60 @@
 <UserControl x:Class="SchoolManagement.Desktop.Views.DashboardView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="20">
-        <TextBlock Text="Dashboard" FontSize="24" FontWeight="Bold" Foreground="#333"
-                   VerticalAlignment="Top" HorizontalAlignment="Left"/>
-    </Grid>
+    <ScrollViewer Margin="20" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="{Binding WelcomeMessage}" FontSize="22" FontWeight="Bold"
+                       Foreground="#1E293B" Margin="0,0,0,20"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Column="0" Background="#3B82F6" CornerRadius="10" Padding="20" Margin="5">
+                    <StackPanel>
+                        <TextBlock Text="{Binding TotalSchools}" FontSize="32" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="Total Schools" FontSize="14" Foreground="#DBEAFE" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Background="#10B981" CornerRadius="10" Padding="20" Margin="5">
+                    <StackPanel>
+                        <TextBlock Text="{Binding TotalUsers}" FontSize="32" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="Total Users" FontSize="14" Foreground="#D1FAE5" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Background="#F59E0B" CornerRadius="10" Padding="20" Margin="5">
+                    <StackPanel>
+                        <TextBlock Text="{Binding TotalStudents}" FontSize="32" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="Students" FontSize="14" Foreground="#FEF3C7" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="3" Background="#EF4444" CornerRadius="10" Padding="20" Margin="5">
+                    <StackPanel>
+                        <TextBlock Text="{Binding PendingRequests}" FontSize="32" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="Pending Requests" FontSize="14" Foreground="#FEE2E2" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Background="White" CornerRadius="10" Padding="20" Margin="5,20,5,0"
+                    BorderBrush="#E2E8F0" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="Quick Actions" FontSize="18" FontWeight="SemiBold"
+                               Foreground="#1E293B" Margin="0,0,0,15"/>
+                    <TextBlock Text="Use the sidebar menu to navigate through the system." Foreground="#64748B"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

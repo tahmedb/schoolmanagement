@@ -1,36 +1,45 @@
 <UserControl x:Class="SchoolManagement.Desktop.Views.SuperAdmin.SiteLinksView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:vm="clr-namespace:SchoolManagement.Desktop.ViewModels.SuperAdmin"
-             mc:Ignorable="d"
-             d:DataContext="{d:DesignInstance vm:SiteLinksViewModel}">
-    <Grid Margin="20">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="30">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Manage Site Links" FontSize="24" FontWeight="Bold" Foreground="#333"/>
+        <TextBlock Text="Manage Site Links" FontSize="22" FontWeight="Bold" Foreground="#1E293B"/>
 
-        <Grid Grid.Row="1" Margin="0,20,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="300"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+        <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="20" Margin="0,20,0,0"
+                BorderBrush="#E2E8F0" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <StackPanel Margin="0,0,15,0">
+                        <TextBlock Text="Title" FontSize="12" Foreground="#64748B" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding NewTitle}" Width="200" Padding="8,6"
+                                 BorderBrush="#CBD5E1" BorderThickness="1"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="URL" FontSize="12" Foreground="#64748B" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding NewUrl}" Width="300" Padding="8,6"
+                                 BorderBrush="#CBD5E1" BorderThickness="1"/>
+                    </StackPanel>
+                </StackPanel>
+                <Button Grid.Column="1" Content="+ Add Link" Command="{Binding AddLinkCommand}"
+                        Height="34" Padding="16,0" Background="#3B82F6" Foreground="White"
+                        BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"
+                        VerticalAlignment="Bottom"/>
+            </Grid>
+        </Border>
 
-            <StackPanel Grid.Column="0" Margin="0,0,20,0">
-                <TextBlock Text="Add New Link" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10"/>
-                <TextBlock Text="Title"/>
-                <TextBox Text="{Binding NewTitle}" Margin="0,0,0,10" Padding="6"/>
-                <TextBlock Text="URL"/>
-                <TextBox Text="{Binding NewUrl}" Margin="0,0,0,10" Padding="6"/>
-                <Button Content="Add Link" Command="{Binding AddLinkCommand}"
-                        Height="36" Background="#0078D4" Foreground="White" BorderThickness="0" Cursor="Hand"/>
-            </StackPanel>
-
-            <ListBox Grid.Column="1" ItemsSource="{Binding Links}" DisplayMemberPath="Title"/>
-        </Grid>
+        <Border Grid.Row="2" Background="White" CornerRadius="8" Margin="0,15,0,0" Padding="0"
+                BorderBrush="#E2E8F0" BorderThickness="1">
+            <ListBox ItemsSource="{Binding Links}" DisplayMemberPath="Title"
+                     BorderThickness="0" Margin="10"/>
+        </Border>
     </Grid>
 </UserControl>

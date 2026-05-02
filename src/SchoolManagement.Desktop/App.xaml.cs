@@ -15,6 +15,7 @@ using SchoolManagement.Domain.Entities.Common;
 using SchoolManagement.Domain.Enums;
 using SchoolManagement.Domain.Services;
 using SchoolManagement.Domain.Services.Interfaces;
+using SchoolManagement.Desktop.ViewModels.Dashboard;
 using SchoolManagement.Desktop.ViewModels.SuperAdmin;
 
 namespace SchoolManagement.Desktop;
@@ -53,6 +54,8 @@ public partial class App : Application
         services.AddTransient<LoginView>();
         services.AddTransient<LoginWindow>();
         services.AddTransient<MainWindow>();
+
+        services.AddTransient<DashboardViewModel>();
         services.AddTransient<DashboardView>();
 
         services.AddTransient<SiteMenusViewModel>();

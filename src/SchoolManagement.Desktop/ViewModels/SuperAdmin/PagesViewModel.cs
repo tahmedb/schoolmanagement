@@ -21,6 +21,7 @@ public partial class PagesViewModel : BaseViewModel
     {
         _superAdminService = superAdminService;
         _dialogService = dialogService;
+        _ = LoadPagesAsync();
     }
 
     [RelayCommand]

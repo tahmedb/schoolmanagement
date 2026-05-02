@@ -31,6 +31,7 @@ public partial class SiteMenusViewModel : BaseViewModel
     {
         _superAdminService = superAdminService;
         _dialogService = dialogService;
+        _ = LoadMenusAsync();
     }
 
     [RelayCommand]

@@ -1,36 +1,41 @@
 <UserControl x:Class="SchoolManagement.Desktop.Views.SuperAdmin.PagesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:vm="clr-namespace:SchoolManagement.Desktop.ViewModels.SuperAdmin"
-             mc:Ignorable="d"
-             d:DataContext="{d:DesignInstance vm:PagesViewModel}">
-    <Grid Margin="20">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="30">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Manage Pages" FontSize="24" FontWeight="Bold" Foreground="#333"/>
+        <TextBlock Text="Manage Pages" FontSize="22" FontWeight="Bold" Foreground="#1E293B"/>
 
-        <GroupBox Header="Welcome Page" Grid.Row="1" Margin="0,20,0,10" Padding="10">
+        <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="20" Margin="0,20,0,10"
+                BorderBrush="#E2E8F0" BorderThickness="1">
             <StackPanel>
-                <TextBox Text="{Binding WelcomePage.Content}" AcceptsReturn="True" MinHeight="100" Padding="6"/>
+                <TextBlock Text="Welcome Page" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,10"/>
+                <TextBox Text="{Binding WelcomePage.Content, UpdateSourceTrigger=PropertyChanged}"
+                         AcceptsReturn="True" MinHeight="120" Padding="10"
+                         BorderBrush="#CBD5E1" BorderThickness="1"/>
                 <Button Content="Save Welcome Page" Command="{Binding SaveWelcomePageCommand}"
-                        Height="36" Background="#0078D4" Foreground="White" BorderThickness="0"
-                        Cursor="Hand" Margin="0,10,0,0" HorizontalAlignment="Left"/>
+                        Height="36" Padding="20,0" Background="#3B82F6" Foreground="White"
+                        BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"
+                        HorizontalAlignment="Left" Margin="0,10,0,0"/>
             </StackPanel>
-        </GroupBox>
+        </Border>
 
-        <GroupBox Header="Logger Home Page" Grid.Row="2" Padding="10">
+        <Border Grid.Row="2" Background="White" CornerRadius="8" Padding="20" Margin="0,10,0,0"
+                BorderBrush="#E2E8F0" BorderThickness="1">
             <StackPanel>
-                <TextBox Text="{Binding LoggerHomePage.Content}" AcceptsReturn="True" MinHeight="100" Padding="6"/>
+                <TextBlock Text="Logger Home Page" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,10"/>
+                <TextBox Text="{Binding LoggerHomePage.Content, UpdateSourceTrigger=PropertyChanged}"
+                         AcceptsReturn="True" MinHeight="120" Padding="10"
+                         BorderBrush="#CBD5E1" BorderThickness="1"/>
                 <Button Content="Save Logger Home Page" Command="{Binding SaveLoggerHomePageCommand}"
-                        Height="36" Background="#0078D4" Foreground="White" BorderThickness="0"
-                        Cursor="Hand" Margin="0,10,0,0" HorizontalAlignment="Left"/>
+                        Height="36" Padding="20,0" Background="#3B82F6" Foreground="White"
+                        BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"
+                        HorizontalAlignment="Left" Margin="0,10,0,0"/>
             </StackPanel>
-        </GroupBox>
+        </Border>
     </Grid>
 </UserControl>

@@ -31,6 +31,7 @@ public partial class SchoolsViewModel : BaseViewModel
     {
         _superAdminService = superAdminService;
         _dialogService = dialogService;
+        _ = LoadSchoolsAsync();
     }
 
     [RelayCommand]
