@@ -26,6 +26,19 @@ public class RoleToStringConverter : IValueConverter
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        throw new NotImplementedException();
+        if (value is string str)
+        {
+            return str switch
+            {
+                "Super Admin" => Role.SuperAdmin,
+                "Admin" => Role.Admin,
+                "Principal" => Role.Principal,
+                "Teacher" => Role.Teacher,
+                "Parent" => Role.Parent,
+                "Student" => Role.Student,
+                _ => Enum.TryParse<Role>(str, out var r) ? r : Role.Admin
+            };
+        }
+        return Role.Admin;
     }
 }

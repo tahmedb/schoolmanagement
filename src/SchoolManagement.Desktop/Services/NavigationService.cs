@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace SchoolManagement.Desktop.Services;
 
@@ -17,7 +18,8 @@ public class NavigationService : INavigationService
     public void NavigateToDashboard()
     {
         _history.Clear();
-        NavigationChanged?.Invoke(new Views.LoginView());
+        var view = App.ServiceProvider.GetRequiredService<Views.DashboardView>();
+        NavigationChanged?.Invoke(view);
     }
 
     public void GoBack()

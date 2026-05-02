@@ -1,7 +1,52 @@
 <UserControl x:Class="SchoolManagement.Desktop.Views.ParentStudent.BusDetailsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="20">
-        <TextBlock Text="Bus Details" FontSize="24" FontWeight="Bold" Foreground="#333"/>
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Bus Details" FontSize="22" FontWeight="Bold" Foreground="#1E293B"/>
+
+        <TextBlock Grid.Row="1" Text="Bus Information" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,15,0,10"/>
+
+        <Border Grid.Row="2" Background="White" CornerRadius="8" Margin="0,0,0,15"
+                BorderBrush="#E2E8F0" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <ListView ItemsSource="{Binding BusDetails}" BorderThickness="0" Margin="10">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Bus Number" Width="120" DisplayMemberBinding="{Binding BusNumber}"/>
+                            <GridViewColumn Header="Model" Width="120" DisplayMemberBinding="{Binding BusModel}"/>
+                            <GridViewColumn Header="Capacity" Width="80" DisplayMemberBinding="{Binding Capacity}"/>
+                            <GridViewColumn Header="Driver" Width="150" DisplayMemberBinding="{Binding DriverName}"/>
+                            <GridViewColumn Header="Phone" Width="130" DisplayMemberBinding="{Binding DriverPhone}"/>
+                            <GridViewColumn Header="Route" Width="200" DisplayMemberBinding="{Binding Route}"/>
+                            <GridViewColumn Header="Active" Width="70" DisplayMemberBinding="{Binding IsActive}"/>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+
+                <TextBlock Grid.Row="1" Text="Bus Schedules" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B" Margin="10,15,0,10"/>
+
+                <ListView Grid.Row="1" ItemsSource="{Binding BusSchedules}" BorderThickness="0" Margin="10">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Route" Width="180" DisplayMemberBinding="{Binding RouteName}"/>
+                            <GridViewColumn Header="Pickup Time" Width="120" DisplayMemberBinding="{Binding PickupTime}"/>
+                            <GridViewColumn Header="Drop Time" Width="120" DisplayMemberBinding="{Binding DropTime}"/>
+                            <GridViewColumn Header="Driver" Width="150" DisplayMemberBinding="{Binding DriverName}"/>
+                            <GridViewColumn Header="Phone" Width="130" DisplayMemberBinding="{Binding DriverPhone}"/>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>

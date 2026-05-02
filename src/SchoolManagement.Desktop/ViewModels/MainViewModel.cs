@@ -74,6 +74,10 @@ public partial class MainViewModel : BaseViewModel
             MenuItems.Add(new MenuItem("Events", LoadEventsViewCommand));
             MenuItems.Add(new MenuItem("News", LoadNewsViewCommand));
             MenuItems.Add(new MenuItem("Inbox", LoadInboxViewCommand));
+            MenuItems.Add(new MenuItem("Daily Expenses", LoadDailyExpensesViewCommand));
+            MenuItems.Add(new MenuItem("Monthly Reports", LoadMonthlyReportsViewCommand));
+            MenuItems.Add(new MenuItem("Salaries", LoadSalariesViewCommand));
+            MenuItems.Add(new MenuItem("Student Fees", LoadStudentFeesViewCommand));
         }
         else if (role == Role.Principal)
         {
@@ -139,6 +143,10 @@ public partial class MainViewModel : BaseViewModel
     [RelayCommand] private void LoadExamDetailsView() => NavigateTo<Views.ParentStudent.ExamDetailsView>();
     [RelayCommand] private void LoadReportCardView() => NavigateTo<Views.ParentStudent.ReportCardView>();
     [RelayCommand] private void LoadBusDetailsView() => NavigateTo<Views.ParentStudent.BusDetailsView>();
+    [RelayCommand] private void LoadDailyExpensesView() => NavigateTo<Views.Accounts.DailyExpensesView>();
+    [RelayCommand] private void LoadMonthlyReportsView() => NavigateTo<Views.Accounts.MonthlyReportsView>();
+    [RelayCommand] private void LoadSalariesView() => NavigateTo<Views.Accounts.SalariesView>();
+    [RelayCommand] private void LoadStudentFeesView() => NavigateTo<Views.Accounts.StudentFeesView>();
 
     private void NavigateTo<T>() where T : UserControl
     {

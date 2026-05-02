@@ -1,7 +1,44 @@
 <UserControl x:Class="SchoolManagement.Desktop.Views.SuperAdmin.CollegeRequestsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="20">
-        <TextBlock Text="New College Requests" FontSize="24" FontWeight="Bold" Foreground="#333"/>
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="New College Requests" FontSize="22" FontWeight="Bold" Foreground="#1E293B"/>
+        <CheckBox Grid.Row="1" Content="Show pending only" IsChecked="{Binding ShowPendingOnly}"
+                  Margin="0,10,0,0" Foreground="#64748B"/>
+
+        <Border Grid.Row="2" Background="White" CornerRadius="8" Margin="0,10,0,0"
+                BorderBrush="#E2E8F0" BorderThickness="1">
+            <ListView ItemsSource="{Binding Requests}" BorderThickness="0" Margin="10">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="School Name" Width="180" DisplayMemberBinding="{Binding SchoolName}"/>
+                        <GridViewColumn Header="Contact" Width="150" DisplayMemberBinding="{Binding ContactPerson}"/>
+                        <GridViewColumn Header="Email" Width="180" DisplayMemberBinding="{Binding Email}"/>
+                        <GridViewColumn Header="Phone" Width="130" DisplayMemberBinding="{Binding Phone}"/>
+                        <GridViewColumn Header="Status" Width="100" DisplayMemberBinding="{Binding Status}"/>
+                        <GridViewColumn Header="Actions" Width="200">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Approve" Command="{Binding DataContext.ApproveRequestCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
+                                                CommandParameter="{Binding}" Height="28" Padding="8,0" Margin="0,0,6,0"
+                                                Background="#10B981" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                        <Button Content="Reject" Command="{Binding DataContext.RejectRequestCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
+                                                CommandParameter="{Binding}" Height="28" Padding="8,0"
+                                                Background="#EF4444" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </Border>
     </Grid>
 </UserControl>

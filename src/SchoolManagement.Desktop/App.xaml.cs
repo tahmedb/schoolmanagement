@@ -47,6 +47,11 @@ public partial class App : Application
 
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ISuperAdminService, SuperAdminService>();
+        services.AddScoped<IAdminService, AdminService>();
+        services.AddScoped<IPrincipalService, PrincipalService>();
+        services.AddScoped<ITeacherService, TeacherService>();
+        services.AddScoped<IParentStudentService, ParentStudentService>();
+        services.AddScoped<IAccountsService, AccountsService>();
 
         services.AddTransient<LoginViewModel>();
         services.AddTransient<MainViewModel>();
@@ -60,12 +65,12 @@ public partial class App : Application
 
         services.AddTransient<SiteMenusViewModel>();
         services.AddTransient<SiteMenusView>();
-        services.AddTransient<SiteLinksView>();
         services.AddTransient<SiteLinksViewModel>();
-        services.AddTransient<PagesView>();
+        services.AddTransient<SiteLinksView>();
         services.AddTransient<PagesViewModel>();
-        services.AddTransient<SchoolsView>();
+        services.AddTransient<PagesView>();
         services.AddTransient<SchoolsViewModel>();
+        services.AddTransient<SchoolsView>();
         services.AddTransient<SiteAdminsView>();
         services.AddTransient<CollegeRequestsView>();
         services.AddTransient<SiteUsageView>();
@@ -95,6 +100,36 @@ public partial class App : Application
         services.AddTransient<ExamDetailsView>();
         services.AddTransient<ReportCardView>();
         services.AddTransient<BusDetailsView>();
+
+        services.AddTransient<ViewModels.SuperAdmin.SiteAdminsViewModel>();
+        services.AddTransient<ViewModels.SuperAdmin.CollegeRequestsViewModel>();
+        services.AddTransient<ViewModels.SuperAdmin.SiteUsageViewModel>();
+        services.AddTransient<ViewModels.SuperAdmin.RecordManagementViewModel>();
+        services.AddTransient<ViewModels.SuperAdmin.QuotaViewModel>();
+        services.AddTransient<ViewModels.SuperAdmin.InboxViewModel>();
+        services.AddTransient<ViewModels.SuperAdmin.AlertsViewModel>();
+        services.AddTransient<ViewModels.SuperAdmin.FeedbackViewModel>();
+        services.AddTransient<ViewModels.Admin.UsersViewModel>();
+        services.AddTransient<ViewModels.Admin.ClassesViewModel>();
+        services.AddTransient<ViewModels.Admin.SubjectsViewModel>();
+        services.AddTransient<ViewModels.Admin.EventsViewModel>();
+        services.AddTransient<ViewModels.Admin.NewsViewModel>();
+        services.AddTransient<ViewModels.Principal.AttendanceViewModel>();
+        services.AddTransient<ViewModels.Principal.TimeTableViewModel>();
+        services.AddTransient<ViewModels.Principal.NoticesViewModel>();
+        services.AddTransient<ViewModels.Principal.LeaveApplicationsViewModel>();
+        services.AddTransient<ViewModels.Principal.FeesViewModel>();
+        services.AddTransient<ViewModels.Teacher.MarksViewModel>();
+        services.AddTransient<ViewModels.Teacher.AssignmentsViewModel>();
+        services.AddTransient<ViewModels.Teacher.HomeworkViewModel>();
+        services.AddTransient<ViewModels.Teacher.StudyMaterialViewModel>();
+        services.AddTransient<ViewModels.ParentStudent.ExamDetailsViewModel>();
+        services.AddTransient<ViewModels.ParentStudent.ReportCardViewModel>();
+        services.AddTransient<ViewModels.ParentStudent.BusDetailsViewModel>();
+        services.AddTransient<ViewModels.Accounts.DailyExpensesViewModel>();
+        services.AddTransient<ViewModels.Accounts.MonthlyReportsViewModel>();
+        services.AddTransient<ViewModels.Accounts.SalariesViewModel>();
+        services.AddTransient<ViewModels.Accounts.StudentFeesViewModel>();
 
         ServiceProvider = services.BuildServiceProvider();
 

@@ -1,0 +1,93 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SchoolManagement.Desktop.Services;
+using SchoolManagement.Domain.Entities.Common;
+using SchoolManagement.Domain.Services.Interfaces;
+
+namespace SchoolManagement.Desktop.ViewModels.Admin;
+
+public partial class UsersViewModel : BaseViewModel
+{
+    private readonly IAdminService _adminService;
+    private readonly IDialogService _dialogService;
+    private readonly ISessionService _sessionService;
+
+    [ObservableProperty]
+    private ObservableCollection<User> _users = new();
+
+    [ObservableProperty]
+    private string _newUsername = string.Empty;
+
+    [ObservableProperty]
+    private string _newFullName = string.Empty;
+
+    [ObservableProperty]
+    private string _newEmail = string.Empty;
+
+    [ObservableProperty]
+    private string _newPassword = string.Empty;
+
+    [ObservableProperty]
+    private string _newRole = "Teacher";
+
+    [ObservableProperty]
+    private string _searchText = string.Empty;
+
+    public UsersViewModel(IAdminService adminService, IDialogService dialogService, ISessionService sessionService)
+    {
+        _adminService = adminService;
+        _dialogService = dialogService;
+        _sessionService = sessionService;
+        _ = LoadUsersAsync();
+    }
+
+    [RelayCommand]
+    private async Task LoadUsersAsync()
+    {
+        var schoolId = _sessionService.CurrentUser?.SchoolId ?? 0;
+        SetBusy(true, "Loading users...");
+        var items = await _adminService.GetUsersBySchoolAsync(schoolId);
+        Users = new ObservableCollection<User>(items);
+        SetBusy(false);
+    }
+
+    [RelayCommand]
+    private async Task AddUserAsync()
+    {
+        if (string.IsNullOrWhiteSpace(NewUsername) || string.IsNullOrWhiteSpace(NewFullName) || string.IsNullOrWhiteSpace(NewPassword))
+        {
+            _dialogService.ShowWarning("Username, full name, and password are required.");
+            return;
+        }
+
+        var user = new User
+        {
+            Username = NewUsername,
+            FullName = NewFullName,
+            Email = NewEmail,
+            SchoolId = _sessionService.CurrentUser?.SchoolId,
+            Role = Enum.Parse<Domain.Enums.Role>(NewRole),
+            IsActive = true
+        };
+
+        await _adminService.CreateUserAsync(user, NewPassword);
+        _dialogService.ShowInfo("User created successfully.");
+        await LoadUsersAsync();
+        NewUsername = string.Empty;
+        NewFullName = string.Empty;
+        NewEmail = string.Empty;
+        NewPassword = string.Empty;
+    }
+
+    [RelayCommand]
+    private async Task ToggleUserActiveAsync(User user)
+    {
+        var action = user.IsActive ? "deactivate" : "activate";
+        if (_dialogService.ShowConfirm($"{action} user '{user.FullName}'?"))
+        {
+            await _adminService.ToggleUserActiveAsync(user.Id);
+            await LoadUsersAsync();
+        }
+    }
+}

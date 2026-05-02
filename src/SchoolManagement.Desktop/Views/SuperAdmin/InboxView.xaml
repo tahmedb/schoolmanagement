@@ -1,7 +1,54 @@
 <UserControl x:Class="SchoolManagement.Desktop.Views.SuperAdmin.InboxView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="20">
-        <TextBlock Text="Inbox" FontSize="24" FontWeight="Bold" Foreground="#333"/>
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Inbox" FontSize="22" FontWeight="Bold" Foreground="#1E293B"/>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+            <Button Content="Inbox" Height="30" Padding="12,0" Margin="0,0,8,0"
+                    Background="#3B82F6" Foreground="White"
+                    BorderThickness="0" Cursor="Hand" Command="{Binding LoadInboxCommand}"/>
+            <Button Content="Sent" Height="30" Padding="12,0" Margin="0,0,8,0"
+                    Background="#64748B" Foreground="White" BorderThickness="0" Cursor="Hand"
+                    Command="{Binding LoadSentCommand}"/>
+            <Button Content="Compose" Height="30" Padding="12,0"
+                    Background="#10B981" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+        </StackPanel>
+
+        <Border Grid.Row="2" Background="White" CornerRadius="8" Margin="0,10,0,0"
+                BorderBrush="#E2E8F0" BorderThickness="1">
+            <ListView ItemsSource="{Binding Messages}" BorderThickness="0" Margin="10">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="10,8" Margin="0,0,0,4" Background="#F8FAFC" CornerRadius="4"
+                                BorderBrush="#E2E8F0" BorderThickness="1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="80"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Sender.FullName}" FontWeight="SemiBold" Foreground="#1E293B"/>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding Subject}" FontWeight="Bold" Foreground="#334155"/>
+                                    <TextBlock Text="{Binding Body}" Foreground="#64748B" TextTrimming="CharacterEllipsis" MaxHeight="20"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="{Binding CreatedAt, StringFormat={}{0:MMM dd, h:mm tt}}" Foreground="#94A3B8" FontSize="12"/>
+                                <Button Grid.Column="3" Content="Mark Read" Height="24" Padding="6,0"
+                                        Background="#3B82F6" Foreground="White" BorderThickness="0" Cursor="Hand"
+                                        Command="{Binding DataContext.MarkAsReadCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
+                                        CommandParameter="{Binding}"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Border>
     </Grid>
 </UserControl>

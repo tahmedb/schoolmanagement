@@ -13,36 +13,32 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
 
                 <Border Grid.Column="0" Background="#3B82F6" CornerRadius="10" Padding="20" Margin="5">
                     <StackPanel>
-                        <TextBlock Text="{Binding TotalSchools}" FontSize="32" FontWeight="Bold" Foreground="White"/>
-                        <TextBlock Text="Total Schools" FontSize="14" Foreground="#DBEAFE" Margin="0,5,0,0"/>
+                        <TextBlock Text="{Binding Stat1}" FontSize="32" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="{Binding Stat1Label}" FontSize="14" Foreground="#DBEAFE" Margin="0,5,0,0"/>
                     </StackPanel>
                 </Border>
 
                 <Border Grid.Column="1" Background="#10B981" CornerRadius="10" Padding="20" Margin="5">
                     <StackPanel>
-                        <TextBlock Text="{Binding TotalUsers}" FontSize="32" FontWeight="Bold" Foreground="White"/>
-                        <TextBlock Text="Total Users" FontSize="14" Foreground="#D1FAE5" Margin="0,5,0,0"/>
+                        <TextBlock Text="{Binding Stat2}" FontSize="32" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="{Binding Stat2Label}" FontSize="14" Foreground="#D1FAE5" Margin="0,5,0,0"/>
                     </StackPanel>
                 </Border>
 
                 <Border Grid.Column="2" Background="#F59E0B" CornerRadius="10" Padding="20" Margin="5">
                     <StackPanel>
-                        <TextBlock Text="{Binding TotalStudents}" FontSize="32" FontWeight="Bold" Foreground="White"/>
-                        <TextBlock Text="Students" FontSize="14" Foreground="#FEF3C7" Margin="0,5,0,0"/>
+                        <TextBlock Text="{Binding Stat3}" FontSize="32" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="{Binding Stat3Label}" FontSize="14" Foreground="#FEF3C7" Margin="0,5,0,0"/>
                     </StackPanel>
                 </Border>
 
                 <Border Grid.Column="3" Background="#EF4444" CornerRadius="10" Padding="20" Margin="5">
                     <StackPanel>
-                        <TextBlock Text="{Binding PendingRequests}" FontSize="32" FontWeight="Bold" Foreground="White"/>
-                        <TextBlock Text="Pending Requests" FontSize="14" Foreground="#FEE2E2" Margin="0,5,0,0"/>
+                        <TextBlock Text="{Binding Stat4}" FontSize="32" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="{Binding Stat4Label}" FontSize="14" Foreground="#FEE2E2" Margin="0,5,0,0"/>
                     </StackPanel>
                 </Border>
             </Grid>

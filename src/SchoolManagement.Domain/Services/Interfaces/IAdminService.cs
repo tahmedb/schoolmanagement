@@ -1,0 +1,38 @@
+using SchoolManagement.Domain.Entities.Admin;
+using SchoolManagement.Domain.Entities.Common;
+using SchoolManagement.Domain.Entities.SuperAdmin;
+
+namespace SchoolManagement.Domain.Services.Interfaces;
+
+public interface IAdminService
+{
+    Task<IEnumerable<User>> GetUsersBySchoolAsync(int schoolId);
+    Task<IEnumerable<User>> GetUsersBySchoolAndRoleAsync(int schoolId, string role);
+    Task<User> CreateUserAsync(User user, string password);
+    Task<User> UpdateUserAsync(User user);
+    Task ToggleUserActiveAsync(int userId);
+
+    Task<IEnumerable<Class>> GetClassesAsync(int schoolId);
+    Task<Class> CreateClassAsync(Class cls);
+    Task<Class> UpdateClassAsync(Class cls);
+    Task DeleteClassAsync(int id);
+
+    Task<IEnumerable<Subject>> GetSubjectsAsync(int schoolId);
+    Task<Subject> CreateSubjectAsync(Subject subject);
+    Task<Subject> UpdateSubjectAsync(Subject subject);
+    Task DeleteSubjectAsync(int id);
+
+    Task<IEnumerable<Event>> GetEventsAsync(int schoolId);
+    Task<Event> CreateEventAsync(Event evt);
+    Task<Event> UpdateEventAsync(Event evt);
+    Task DeleteEventAsync(int id);
+
+    Task<IEnumerable<News>> GetNewsAsync(int schoolId);
+    Task<News> CreateNewsAsync(News news);
+    Task<News> UpdateNewsAsync(News news);
+    Task DeleteNewsAsync(int id);
+
+    Task<IEnumerable<Student>> GetStudentsBySchoolAsync(int schoolId);
+    Task<IEnumerable<Teacher>> GetTeachersBySchoolAsync(int schoolId);
+    Task<IEnumerable<Parent>> GetParentsBySchoolAsync(int schoolId);
+}
